@@ -4,9 +4,9 @@
   },
   "description": "FORGE — ユーザーが自分でコマンドと自動化を作れる公開 Discord Bot",
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "prettier": "^3.6.2",
-    "tsx": "^4.20.6",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   },
   "engines": {
