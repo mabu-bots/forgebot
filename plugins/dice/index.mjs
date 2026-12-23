@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// dice プラグイン（サンプル）
+// 📌 dice プラグイン（サンプル）
 // 条件 diceAtLeast: サイコロの出目が params.threshold 以上なら真。
 // アクション rollDice: 出目を params.template の {roll} / {sides} へ差し込む。
 // 面数（params.sides、既定 6）は 2〜1000 の整数でなければ無効として扱う。
-// ------------------------------------------------------------
 export default {
   conditions: {
     diceAtLeast: (ctx) => {

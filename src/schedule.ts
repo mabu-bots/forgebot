@@ -1,15 +1,11 @@
-// ============================================================
-// ⏰ スケジュール Trigger の時刻計算
+// 🕐 ⏰ スケジュール Trigger の時刻計算
 // 間隔（分）ベースと、タイムゾーン付き日次時刻（HH:MM）ベースの
 // 2形式を扱う。日次は Intl の壁時計変換で UTC の瞬間へ直す。
 // 夏時間の境界でもずれないよう、変換は差分が 0 になるまで反復する。
-// ============================================================
 
 import type { ScheduleTrigger } from "./blueprint.js";
 
-// ----------------------------------
 // 🌍 IANA タイムゾーン名として有効か
-// ----------------------------------
 export function isValidTimezone(timezone: string): boolean {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: timezone });
@@ -19,9 +15,7 @@ export function isValidTimezone(timezone: string): boolean {
   }
 }
 
-// ------------------------------------------------
-// ⏰ "HH:MM" を解釈する（形式が合わなければ null）
-// ------------------------------------------------
+// 📌 ⏰ "HH:MM" を解釈する（形式が合わなければ null）
 export function parseDailyTime(
   value: string,
 ): { hour: number; minute: number } | null {
@@ -30,9 +24,7 @@ export function parseDailyTime(
   return { hour: Number(match[1]), minute: Number(match[2]) };
 }
 
-// ==========================
 // 🌍 壁時計と UTC の相互変換
-// ==========================
 
 interface WallClockParts {
   year: number;
@@ -43,9 +35,7 @@ interface WallClockParts {
   second: number;
 }
 
-// ---------------------------------------------------
 // 🌍 ある瞬間を指定タイムゾーンの壁時計として読み取る
-// ---------------------------------------------------
 function wallClockOf(timezone: string, instant: Date): WallClockParts {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: timezone,
@@ -68,9 +58,7 @@ function wallClockOf(timezone: string, instant: Date): WallClockParts {
   };
 }
 
-// ------------------------------------------------------------
 // 🌍 壁時計の日時に対応する UTC の瞬間を求める（反復補正、最大3回）
-// ------------------------------------------------------------
 function utcInstantOfWallClock(
   timezone: string,
   year: number,
@@ -98,9 +86,7 @@ function utcInstantOfWallClock(
   return new Date(utc);
 }
 
-// -----------------------------------
 // 📅 壁時計の日付を指定日数だけずらす
-// -----------------------------------
 function shiftDate(
   year: number,
   month: number,
@@ -115,9 +101,7 @@ function shiftDate(
   };
 }
 
-// -----------------------------------------
-// ⏰ 指定した壁時計日付における日次実行時刻
-// -----------------------------------------
+// 📌 ⏰ 指定した壁時計日付における日次実行時刻
 function dailyOccurrenceOn(
   trigger: ScheduleTrigger,
   year: number,
@@ -138,13 +122,9 @@ function dailyOccurrenceOn(
   );
 }
 
-// ===========================
-// ⏰ 直近・次回の日次実行時刻
-// ===========================
+// 📌 ⏰ 直近・次回の日次実行時刻
 
-// -----------------------------------
-// ⏰ now 以前で最も新しい日次実行時刻
-// -----------------------------------
+// 📌 ⏰ now 以前で最も新しい日次実行時刻
 export function lastDailyOccurrence(trigger: ScheduleTrigger, now: Date): Date {
   const parts = wallClockOf(trigger.timezone, now);
   const today = dailyOccurrenceOn(trigger, parts.year, parts.month, parts.day);
@@ -153,9 +133,7 @@ export function lastDailyOccurrence(trigger: ScheduleTrigger, now: Date): Date {
   return dailyOccurrenceOn(trigger, prev.year, prev.month, prev.day);
 }
 
-// -------------------------------------
-// ⏰ after より後で最も近い日次実行時刻
-// -------------------------------------
+// 📌 ⏰ after より後で最も近い日次実行時刻
 export function nextDailyOccurrence(
   trigger: ScheduleTrigger,
   after: Date,
@@ -167,15 +145,11 @@ export function nextDailyOccurrence(
   return dailyOccurrenceOn(trigger, next.year, next.month, next.day);
 }
 
-// ===========================
 // 🔍 実行すべきかどうかの判定
-// ===========================
 
-// ------------------------------------------------------------
-// ⏰ 判定ルール:
+// 📌 ⏰ 判定ルール:
 // - 間隔形式: 最終実行から intervalMinutes 経過していれば対象（未実行は常に対象）
 // - 日次形式: 最終実行が直近の実行時刻より前なら対象（未実行は常に対象）
-// ------------------------------------------------------------
 export function isScheduleDue(
   trigger: ScheduleTrigger,
   lastRunAt: Date | null,

@@ -1,10 +1,8 @@
-// ============================================================
-// ▶️ Blueprint 実行エンジン
+// 📌 ▶️ Blueprint 実行エンジン
 // 実行の流れ: 全局停止 → ギルド無効化 → クールダウン → 条件 →
 // アクション。条件を満たさない場合はクールダウンを消費しない。
 // 実行結果は「意図したアクション（IntendedAction）」として返し、
 // 実際の Discord 送信は呼び出し側（client 層）が担う。
-// ============================================================
 
 import type { Action, Blueprint, Condition } from "./blueprint.js";
 import { CooldownTracker, cooldownKey } from "./cooldown.js";
@@ -12,9 +10,7 @@ import type { PluginContext, PluginRegistry } from "./plugins.js";
 import { renderTemplate } from "./render.js";
 import type { Store } from "./store.js";
 
-// ------------------------------------------------------------
 // 📤 エンジンが返す「実行意図」。reply / sendToChannel は描画済み文字列を持つ
-// ------------------------------------------------------------
 export type IntendedAction =
   | { type: "reply"; text: string }
   | { type: "sendToChannel"; channelId: string; text: string }
@@ -48,22 +44,16 @@ export interface EngineDeps {
   plugins?: PluginRegistry;
 }
 
-// =============================
 // 🔌 プラグインへ渡す文脈の構築
-// =============================
 
-// ------------------------------------------------------------
 // 🔤 変数の参照はユーザー単位を優先し、無ければギルド単位に倒す
-// ------------------------------------------------------------
 function lookupVariable(deps: EngineDeps, ctx: EngineContext) {
   return (key: string): string | null =>
     deps.store.getVariable(ctx.guildId, "user", ctx.userId, key) ??
     deps.store.getVariable(ctx.guildId, "guild", "", key);
 }
 
-// -------------------------------------
 // 🔌 プラグインハンドラへ渡す文脈を作る
-// -------------------------------------
 function pluginContext(
   deps: EngineDeps,
   ctx: EngineContext,
@@ -83,9 +73,7 @@ function pluginContext(
   };
 }
 
-// ---------------------------------------
 // 🖨️ この実行文脈でテンプレートを描画する
-// ---------------------------------------
 function renderForContext(
   template: string,
   deps: EngineDeps,
@@ -103,9 +91,7 @@ function renderForContext(
   });
 }
 
-// ==================
 // 🔍 条件の評価
-// ==================
 
 export function evaluateCondition(
   condition: Condition,
@@ -148,9 +134,7 @@ export function evaluateCondition(
   }
 }
 
-// ===================
-// ▶️ アクションの実行
-// ===================
+// 📌 ▶️ アクションの実行
 
 function runAction(
   action: Action,
@@ -210,9 +194,7 @@ function runAction(
     case "plugin": {
       if (deps.plugins === undefined) return;
       if (!deps.store.isPluginEnabled(ctx.guildId, action.plugin)) return;
-      // -------------------------------------------------------
       // 🔤 文字列パラメータはテンプレートとして描画してから渡す
-      // -------------------------------------------------------
       const renderedParams: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(action.params)) {
         renderedParams[key] =
@@ -235,9 +217,7 @@ function runAction(
   }
 }
 
-// ===================
-// ▶️ Blueprint の実行
-// ===================
+// 📌 ▶️ Blueprint の実行
 
 export function executeBlueprint(
   blueprint: Blueprint,

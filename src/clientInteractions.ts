@@ -1,9 +1,7 @@
-// ============================================================
 // 🔀 インタラクションの振り分け
 // モーダル送信・選択メニュー・確認ボタン・補完・スラッシュコマンドを
 // 種類ごとに捌く。管理系の操作はすべて ManageGuild を再チェックし、
 // ドラフトの操作は作成者本人だけに限定する。
-// ============================================================
 
 import {
   MessageFlags,
@@ -73,13 +71,9 @@ import {
 import { listGalleryTemplates } from "./gallery.js";
 import { decodeShareCode, ShareCodeError } from "./shareCode.js";
 
-// ==================
 // 🪟 モーダル送信
-// ==================
 
-// ----------------------------------------------------
 // 🛠️ 自動化モーダルの入力値から Blueprint を組み立てる
-// ----------------------------------------------------
 function blueprintFromAutoModal(
   interaction: ModalSubmitInteraction,
   triggerType: AutomationTriggerType,
@@ -106,10 +100,8 @@ function blueprintFromAutoModal(
   return buildScheduleBlueprint(input);
 }
 
-// --------------------------------------------------------
 // 🔗 読み込みモーダルの処理: 復号 → 改名（任意）→
 // 自動化ならチャンネル選択、slash ならそのままプレビューへ
-// --------------------------------------------------------
 async function handleImportModalSubmit(
   interaction: ModalSubmitInteraction,
   deps: ClientDeps,
@@ -164,9 +156,7 @@ async function handleImportModalSubmit(
   await presentBlueprintDraft(interaction, deps, blueprint, null);
 }
 
-// -------------------------------------
 // 🤖 自動化モーダル（作成・編集）の処理
-// -------------------------------------
 async function handleAutoModalSubmit(
   interaction: ModalSubmitInteraction,
   deps: ClientDeps,
@@ -178,17 +168,13 @@ async function handleAutoModalSubmit(
   let originalName: string | null = null;
   let timezone: string | undefined;
   if (!isEdit) {
-    // -----------------------------------------------------
     // 📝 作成時は customId に種別と送信先が埋め込まれている
-    // -----------------------------------------------------
     const rest = interaction.customId.slice(MODAL_AUTO_PREFIX.length);
     const separator = rest.indexOf(":");
     triggerType = rest.slice(0, separator) as AutomationTriggerType;
     channelId = rest.slice(separator + 1);
   } else {
-    // ------------------------------------------------------------
     // 📝 編集時は保存済み Blueprint から種別・送信先・タイムゾーンを引き継ぐ
-    // ------------------------------------------------------------
     originalName = interaction.customId.slice(MODAL_AUTO_EDIT_PREFIX.length);
     const existing = deps.store.getBlueprint(guildId, originalName);
     if (
@@ -224,9 +210,7 @@ async function handleAutoModalSubmit(
   await presentBlueprintDraft(interaction, deps, built.value, originalName);
 }
 
-// -------------------------
 // 🪟 モーダル送信の振り分け
-// -------------------------
 export async function handleModalSubmit(
   interaction: ModalSubmitInteraction,
   deps: ClientDeps,
@@ -265,13 +249,9 @@ export async function handleModalSubmit(
   await presentBlueprintDraft(interaction, deps, built.value, originalName);
 }
 
-// ==================
 // 🔽 選択メニュー
-// ==================
 
-// ------------------------------------------------------------
 // 🔽 自動化の Trigger 種別が選ばれたら、チャンネル選択へ差し替える
-// ------------------------------------------------------------
 export async function handleStringSelect(
   interaction: StringSelectMenuInteraction,
 ): Promise<void> {
@@ -287,9 +267,7 @@ export async function handleStringSelect(
   });
 }
 
-// ------------------------------------------------------------
 // 📢 チャンネル選択の処理（自動化作成の続き / 読み込み時の付け替え）
-// ------------------------------------------------------------
 export async function handleChannelSelect(
   interaction: ChannelSelectMenuInteraction,
   deps: ClientDeps,
@@ -344,13 +322,9 @@ export async function handleChannelSelect(
   }
 }
 
-// ==================
 // 🔘 確認ボタン
-// ==================
 
-// ---------------------------------------
 // 🔘 ドラフトの確定・キャンセルを処理する
-// ---------------------------------------
 export async function handleDraftButton(
   interaction: ButtonInteraction,
   deps: ClientDeps,
@@ -424,9 +398,7 @@ export async function handleDraftButton(
       return;
     }
     case "importChannel": {
-      // ---------------------------------------------------------
       // ⚠️ チャンネル未選択のままボタンで確定されることは通常ない
-      // ---------------------------------------------------------
       await interaction.update({
         content: "実行できませんでした。送信先チャンネルが選択されていません",
         components: [],
@@ -442,10 +414,8 @@ export async function handleDraftButton(
       return;
     }
     default: {
-      // ------------------------------------------------------------
       // ⚠️ 未知の種別はデータを変更せずエラーで終える。
       // 将来種別を増やしたとき、誤って全削除などへ落ちないための受け皿。
-      // ------------------------------------------------------------
       await interaction.update({
         content: "実行できませんでした。不明な確認種別です",
         components: [],
@@ -455,14 +425,10 @@ export async function handleDraftButton(
   }
 }
 
-// =====================
 // 🔤 オートコンプリート
-// =====================
 
-// ------------------------------------------------------------
 // 🔤 候補: グループに応じて記憶キー / プラグイン名 /
 // テンプレート ID / Blueprint 名から部分一致で返す（最大25件）
-// ------------------------------------------------------------
 export async function handleAutocomplete(
   interaction: AutocompleteInteraction,
   deps: ClientDeps,
@@ -502,13 +468,9 @@ export async function handleAutocomplete(
   await interaction.respond(choices);
 }
 
-// ===============================
 // 💬 スラッシュコマンドの振り分け
-// ===============================
 
-// ------------------------------------------------------------
 // 💬 /forge と /c の振り分け本体。実行ログは呼び出し側（client.ts）が出す
-// ------------------------------------------------------------
 export async function handleChatInputCommand(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -565,9 +527,7 @@ export async function handleChatInputCommand(
     return;
   }
   if (sub === "status") {
-    // ----------------------------------------
     // 📊 status はハンドラ側でも再チェックする
-    // ----------------------------------------
     await handleStatus(interaction, deps);
     return;
   }

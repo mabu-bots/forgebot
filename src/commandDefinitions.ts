@@ -1,18 +1,14 @@
-// ===========================================================
 // 📝 スラッシュコマンド定義（/forge と /c）
 // /forge は管理コマンド一式（サブコマンドとグループで構成）、
 // /c はカスタムコマンドの実行口。定義はここで一元管理し、
 // 登録（register.ts）とテストの両方から使う。
-// ===========================================================
 
 import {
   SlashCommandBuilder,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
 
-// ----------------------------
 // 📝 /forge の定義を組み立てる
-// ----------------------------
 function buildForgeCommand(): RESTPostAPIChatInputApplicationCommandsJSONBody {
   const forge = new SlashCommandBuilder()
     .setName("forge")
@@ -246,9 +242,7 @@ function buildForgeCommand(): RESTPostAPIChatInputApplicationCommandsJSONBody {
   return forge.toJSON();
 }
 
-// ------------------------
 // 📝 /c の定義を組み立てる
-// ------------------------
 function buildRunCommand(): RESTPostAPIChatInputApplicationCommandsJSONBody {
   const run = new SlashCommandBuilder()
     .setName("c")
@@ -262,9 +256,7 @@ function buildRunCommand(): RESTPostAPIChatInputApplicationCommandsJSONBody {
   return run.toJSON();
 }
 
-// -------------------------------------------
 // 📝 登録用のコマンド定義一式（/forge と /c）
-// -------------------------------------------
 export function buildCommands(): RESTPostAPIChatInputApplicationCommandsJSONBody[] {
   return [buildForgeCommand(), buildRunCommand()];
 }

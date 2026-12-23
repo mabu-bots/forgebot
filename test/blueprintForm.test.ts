@@ -182,9 +182,7 @@ test("条件つき Blueprint は復元できない", () => {
 });
 
 test("event Trigger の Blueprint は復元できない", () => {
-  // ------------------------------------------------------------
-  // event Trigger は検証で弾かれるため、保存済み相当の形を直接作って確かめる
-  // ------------------------------------------------------------
+  // 🧪 event Trigger は検証で弾かれるため、保存済み相当の形を直接作って確かめる
   const blueprint: Blueprint = {
     name: "evt",
     trigger: { type: "event", event: "guildMemberAdd" },

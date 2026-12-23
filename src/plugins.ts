@@ -1,11 +1,9 @@
-// ============================================================
 // 🔌 プラグイン基盤（レジストリと読み込み）
 // プラグインは新しい Condition / Action ブロックの提供者。
 // plugins/ 配下の各ディレクトリが1プラグインで、manifest.json が
 // 必須、index.mjs があればハンドラを取り込む。
 // プラグインの例外はブロック単位で隔離する: 条件の例外は false、
 // アクションの例外は null として扱い、本体は落とさない。
-// ============================================================
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -41,9 +39,7 @@ export interface Plugin {
   actions: Record<string, PluginActionHandler>;
 }
 
-// --------------------------------------
 // ❌ manifest の形式が不正な場合のエラー
-// --------------------------------------
 export class PluginValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -55,9 +51,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// --------------------------------------------------------
 // 🔍 manifest の文字列配列項目を取り出す（未指定は空配列）
-// --------------------------------------------------------
 function readStringList(value: unknown, field: string): string[] {
   if (value === undefined) return [];
   if (!Array.isArray(value) || value.some((v) => typeof v !== "string")) {
@@ -68,9 +62,7 @@ function readStringList(value: unknown, field: string): string[] {
   return value as string[];
 }
 
-// --------------------------------
 // 🔍 manifest を検証して正規化する
-// --------------------------------
 export function validateManifest(raw: unknown): PluginManifest {
   if (!isRecord(raw)) {
     throw new PluginValidationError("manifest must be an object");
@@ -96,56 +88,42 @@ export function validateManifest(raw: unknown): PluginManifest {
   };
 }
 
-// ==================
 // 🗂️ レジストリ
-// ==================
 
 export class PluginRegistry {
   private readonly byName = new Map<string, Plugin>();
 
-  // ------------------------------------------------------
   // 🔌 プラグインを登録する（manifest は登録時に検証する）
-  // ------------------------------------------------------
   register(plugin: Plugin): void {
     const manifest = validateManifest(plugin.manifest);
     this.byName.set(manifest.name, { ...plugin, manifest });
   }
 
-  // -----------------------------
   // 🔍 名前でプラグインを取得する
-  // -----------------------------
   get(name: string): Plugin | null {
     return this.byName.get(name) ?? null;
   }
 
-  // -----------------------------------
   // 📋 登録済みプラグインを名前順で返す
-  // -----------------------------------
   list(): Plugin[] {
     return [...this.byName.values()].sort((a, b) =>
       a.manifest.name.localeCompare(b.manifest.name),
     );
   }
 
-  // -----------------------------
   // 🔍 条件ブロックを持っているか
-  // -----------------------------
   hasCondition(pluginName: string, block: string): boolean {
     const plugin = this.byName.get(pluginName);
     return plugin !== undefined && block in plugin.conditions;
   }
 
-  // -----------------------------------
   // 🔍 アクションブロックを持っているか
-  // -----------------------------------
   hasAction(pluginName: string, block: string): boolean {
     const plugin = this.byName.get(pluginName);
     return plugin !== undefined && block in plugin.actions;
   }
 
-  // -------------------------------------------------
   // 🔍 条件ブロックを実行する（未登録・例外は false）
-  // -------------------------------------------------
   evaluateCondition(
     pluginName: string,
     block: string,
@@ -160,9 +138,7 @@ export class PluginRegistry {
     }
   }
 
-  // ------------------------------------------------------------
-  // ▶️ アクションブロックを実行する（未登録・例外・非文字列は null）
-  // ------------------------------------------------------------
+  // ⚠️ ▶️ アクションブロックを実行する（未登録・例外・非文字列は null）
   executeAction(
     pluginName: string,
     block: string,
@@ -179,14 +155,10 @@ export class PluginRegistry {
   }
 }
 
-// ================================
 // 🎲 同梱サンプル: dice プラグイン
-// ================================
 
-// ------------------------------------------------------------
 // 🎲 dice: 条件 diceAtLeast（出目が閾値以上）と
 // アクション rollDice（出目をテンプレートへ差し込む）を提供する
-// ------------------------------------------------------------
 export function createDicePlugin(): Plugin {
   return {
     manifest: {
@@ -227,29 +199,23 @@ export function createDicePlugin(): Plugin {
   };
 }
 
-// ----------------------------------
 // 🔌 dice 入りの既定レジストリを作る
-// ----------------------------------
 export function createDefaultRegistry(): PluginRegistry {
   const registry = new PluginRegistry();
   registry.register(createDicePlugin());
   return registry;
 }
 
-// =============================
 // 📥 ディレクトリからの読み込み
-// =============================
 
 export interface PluginLoadResult {
   loaded: string[];
   errors: Array<{ name: string; message: string }>;
 }
 
-// ------------------------------------------------------------
 // 📥 plugins ディレクトリ配下の各サブディレクトリを読み込む。
 // 1件の失敗は errors に記録するだけで、他には影響しない。
 // index.mjs が無い dice は同梱実装で補う（サンプルを単体でも動かすため）。
-// ------------------------------------------------------------
 export async function loadPluginsFromDir(
   dir: string,
   registry: PluginRegistry = new PluginRegistry(),

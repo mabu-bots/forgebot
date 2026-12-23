@@ -1,7 +1,5 @@
-// ============================================================
 // 🪟 モーダル・ボタン・選択メニューの構築
 // UI 部品の組み立てだけを担う。表示文言・上限はここに集約する。
-// ============================================================
 
 import {
   ActionRowBuilder,
@@ -25,9 +23,7 @@ import { buildDraftCustomId } from "./draft.js";
 
 export type AutomationTriggerType = "reaction" | "schedule";
 
-// ------------------------------------------------------------
 // 🪟 テキスト入力欄を1つ組み立てる（初期値が空でなければ入れる）
-// ------------------------------------------------------------
 function textField(
   customId: string,
   label: string,
@@ -46,9 +42,7 @@ function textField(
   return input;
 }
 
-// ===============================
 // 🪟 Blueprint 作成・編集モーダル
-// ===============================
 
 export function buildBlueprintModal(
   customId: string,
@@ -99,13 +93,9 @@ export function buildBlueprintModal(
     );
 }
 
-// ==================
 // 🔘 確認ボタン行
-// ==================
 
-// --------------------------------------------------------
 // 🔘 「確定（ラベル可変）/ キャンセル」の2ボタンの行を作る
-// --------------------------------------------------------
 export function buildDraftButtons(
   sessionId: string,
   confirmLabel: string,
@@ -123,9 +113,7 @@ export function buildDraftButtons(
   );
 }
 
-// ==================
 // 🪟 自動化モーダル
-// ==================
 
 export function buildAutoModal(
   customId: string,
@@ -216,9 +204,7 @@ export function buildAutoModal(
     .addComponents(...rows);
 }
 
-// =============================
 // 🪟 共有コード読み込みモーダル
-// =============================
 
 export function buildImportModal(): ModalBuilder {
   const codeInput = textField(
@@ -243,9 +229,7 @@ export function buildImportModal(): ModalBuilder {
     );
 }
 
-// =========================================
 // 📢 チャンネル選択メニューと表示用ヘルパー
-// =========================================
 
 export function buildChannelSelectRow(
   customId: string,
@@ -260,9 +244,7 @@ export function buildChannelSelectRow(
   );
 }
 
-// ---------------------------------
 // 🏷️ Trigger 種別の一覧表示用文字列
-// ---------------------------------
 export function describeTrigger(blueprint: Blueprint): string {
   switch (blueprint.trigger.type) {
     case "slash":
@@ -276,9 +258,7 @@ export function describeTrigger(blueprint: Blueprint): string {
   }
 }
 
-// --------------------------------------------------
 // 🏷️ 一覧表示用の名前（slash のときだけ / を付ける）
-// --------------------------------------------------
 export function displayBlueprintName(blueprint: Blueprint): string {
   return blueprint.trigger.type === "slash"
     ? `/${blueprint.name}`

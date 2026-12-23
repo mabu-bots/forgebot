@@ -1,10 +1,8 @@
-// ============================================================
 // 🖼️ テンプレートギャラリー
 // 公式テンプレート集は templates/gallery.json に同梱する。
 // ファイルが読めない環境（配置の違いなど）でも動くよう、
 // 同じ内容を埋め込みフォールバックとして持つ。
 // 個別のテンプレートが不正でも全体は落とさず、その1件だけ除外する。
-// ============================================================
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,9 +25,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// ==================================================
 // 📦 埋め込みフォールバック（gallery.json と同内容）
-// ==================================================
 
 const EMBEDDED_GALLERY: unknown = {
   version: 1,
@@ -91,9 +87,7 @@ const EMBEDDED_GALLERY: unknown = {
   ],
 };
 
-// -----------------------------------------------------------
 // 📄 ギャラリーの原データを検証済みテンプレート一覧へ変換する
-// -----------------------------------------------------------
 function parseGallery(raw: unknown): GalleryTemplate[] {
   if (!isRecord(raw) || !Array.isArray(raw.templates)) return [];
   const templates: GalleryTemplate[] = [];
@@ -114,19 +108,15 @@ function parseGallery(raw: unknown): GalleryTemplate[] {
         blueprint: validateBlueprint(entry.blueprint),
       });
     } catch {
-      // --------------------------------------------
       // ⚠️ 不正な1件は除外し、ギャラリー全体は生かす
-      // --------------------------------------------
       continue;
     }
   }
   return templates;
 }
 
-// ----------------------------------------------------
 // 📄 テンプレート集を読み込む。外部ファイルを優先し、
 // 置き場所の候補（dist/src から見た2通り）を順に試す。
-// ----------------------------------------------------
 export function loadGalleryTemplates(): GalleryTemplate[] {
   const here = dirname(fileURLToPath(import.meta.url));
   const candidates = [
@@ -145,22 +135,16 @@ export function loadGalleryTemplates(): GalleryTemplate[] {
   return parseGallery(EMBEDDED_GALLERY);
 }
 
-// ==================
 // 🔍 参照と取り込み
-// ==================
 
-// -----------------------------
 // 📋 テンプレートを ID 順で返す
-// -----------------------------
 export function listGalleryTemplates(
   templates: GalleryTemplate[] = loadGalleryTemplates(),
 ): GalleryTemplate[] {
   return [...templates].sort((a, b) => a.id.localeCompare(b.id));
 }
 
-// ---------------------------------
 // 🔍 ID でテンプレートを1件取得する
-// ---------------------------------
 export function getGalleryTemplate(
   id: string,
   templates: GalleryTemplate[] = loadGalleryTemplates(),
@@ -168,11 +152,9 @@ export function getGalleryTemplate(
   return templates.find((t) => t.id === id) ?? null;
 }
 
-// ------------------------------------------------------------
 // 💾 テンプレートをギルドの Blueprint として取り込む。
 // 保存可否は通常の作成チェック（同名・上限）に従う。
 // 別名指定時は slash Trigger のコマンド名も新しい名前に揃える。
-// ------------------------------------------------------------
 export function importGalleryTemplate(
   store: Store,
   guildId: string,

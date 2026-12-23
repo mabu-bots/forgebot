@@ -88,9 +88,7 @@ test("プラグインが無効なギルドではブロックは動かない", ()
   const result = executeBlueprint(bp, deps(store, registry), CTX);
   assert.equal(result.status, "ok");
   assert.deepEqual(result.outputs, []);
-  // ------------------------------
-  // 他ギルドでの有効化は影響しない
-  // ------------------------------
+  // 📌 他ギルドでの有効化は影響しない
   store.setPluginEnabled("g2", "dice", true);
   assert.equal(store.isPluginEnabled("g1", "dice"), false);
   assert.deepEqual(

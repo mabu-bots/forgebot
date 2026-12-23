@@ -1,9 +1,7 @@
-// ============================================================
 // 🧠 サーバーの記憶（入力検証）
 // 記憶は「候補を登録 → 管理者が承認 → テンプレートから参照」の
 // 3段階。ここではキー・種別・内容の入力検証だけを担い、
 // 保存と状態遷移は Store が担当する。
-// ============================================================
 
 export type MemoryStatus = "pending" | "approved" | "rejected";
 
@@ -19,9 +17,7 @@ export interface MemoryRecord {
   updatedAt: string;
 }
 
-// -----------------------------------------------------------
 // 🏷️ コマンドの選択肢で使う種別（値は英語キー、表示は日本語）
-// -----------------------------------------------------------
 export const MEMORY_KINDS = ["quote", "anniversary", "note"] as const;
 
 export const MAX_MEMORY_KEY_LENGTH = 32;
@@ -41,9 +37,7 @@ function err<T>(message: string): MemoryValidationResult<T> {
   return { ok: false, message };
 }
 
-// -----------------------------------------
 // 🔑 記憶のキーを検証し、小文字へ正規化する
-// -----------------------------------------
 export function validateMemoryKey(raw: string): MemoryValidationResult<string> {
   const key = raw.trim().toLowerCase();
   if (key === "") return err("キーが空です");
@@ -60,9 +54,7 @@ export function validateMemoryKey(raw: string): MemoryValidationResult<string> {
   return ok(key);
 }
 
-// -----------------------
 // 🏷️ 記憶の種別を検証する
-// -----------------------
 export function validateMemoryKind(
   raw: string,
 ): MemoryValidationResult<string> {
@@ -76,9 +68,7 @@ export function validateMemoryKind(
   return ok(kind);
 }
 
-// -----------------------------------------------
 // 📝 記憶の内容を検証する（前後の空白は取り除く）
-// -----------------------------------------------
 export function validateMemoryContent(
   raw: string,
 ): MemoryValidationResult<string> {
@@ -98,9 +88,7 @@ export interface MemoryProposalInput {
   content: string;
 }
 
-// --------------------------------------
 // ✅ 候補登録の入力3点をまとめて検証する
-// --------------------------------------
 export function validateMemoryProposal(
   input: MemoryProposalInput,
 ): MemoryValidationResult<MemoryProposalInput> {

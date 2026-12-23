@@ -1,11 +1,9 @@
-// ==========================================================
 // 🤖 Discord クライアントの生成と配線
 // Intent は非 Privileged な3つだけ（Guilds / GuildMessages /
 // GuildMessageReactions）。メッセージ本文は必要としない。
 // このモジュールは公開 API の再エクスポートも担う:
 // buildCommands / startScheduler / ClientDeps は従来どおり
 // client.js から import できる。
-// ==========================================================
 
 import {
   Client,
@@ -30,9 +28,7 @@ export { buildCommands } from "./commandDefinitions.js";
 export { startScheduler, type SchedulerHandle } from "./clientExecution.js";
 export type { ClientDeps } from "./clientShared.js";
 
-// ---------------------------------------------------------
 // 🤖 クライアントを生成する（Privileged Intent は使わない）
-// ---------------------------------------------------------
 export function createClient(): Client {
   return new Client({
     intents: [
@@ -44,9 +40,7 @@ export function createClient(): Client {
   });
 }
 
-// ---------------------------------------------------
 // 🔌 イベントハンドラを登録し、スケジューラを開始する
-// ---------------------------------------------------
 export function attachHandlers(
   client: Client,
   deps: ClientDeps,
@@ -90,9 +84,7 @@ export function attachHandlers(
         return;
       }
       if (!interaction.isChatInputCommand()) return;
-      // ---------------------------------------------
       // 📋 スラッシュコマンドだけ実行ログの対象にする
-      // ---------------------------------------------
       try {
         await handleChatInputCommand(interaction, deps);
         logExec({
@@ -125,9 +117,7 @@ export function attachHandlers(
           });
         }
       } catch {
-        // ---------------------------------------
         // ⚠️ 応答自体が失敗した場合は何もできない
-        // ---------------------------------------
       }
     }
   });

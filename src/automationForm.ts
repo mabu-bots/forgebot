@@ -1,9 +1,7 @@
-// ============================================================
 // 🤖 自動化フォームの変換
 // リアクション / スケジュール自動化のモーダル入力と Blueprint の
 // 相互変換。自動化は「Trigger 本体にも送信情報を持ち、アクションは
 // sendToChannel が1つだけ」という形に揃えている。
-// ============================================================
 
 import {
   BlueprintValidationError,
@@ -51,9 +49,7 @@ function err<T>(message: string): FormResult<T> {
   return { ok: false, message };
 }
 
-// -----------------------------------
 // 📝 テンプレートの空・長さを検証する
-// -----------------------------------
 function checkTemplate(raw: string): FormResult<string> {
   if (raw.trim() === "") return err("テンプレートが空です");
   if (raw.length > MAX_TEMPLATE_LENGTH) {
@@ -64,17 +60,13 @@ function checkTemplate(raw: string): FormResult<string> {
   return ok(raw);
 }
 
-// -----------------------------------------
 // 📢 送信先チャンネルが選択済みかを検証する
-// -----------------------------------------
 function checkChannelId(raw: string): FormResult<string> {
   if (raw.trim() === "") return err("送信先チャンネルが選択されていません");
   return ok(raw.trim());
 }
 
-// ------------------------------------------------
 // 🛠️ 原データから Blueprint を検証付きで組み立てる
-// ------------------------------------------------
 function buildFromRaw(raw: Record<string, unknown>): FormResult<Blueprint> {
   try {
     return ok(validateBlueprint(raw));
@@ -86,13 +78,9 @@ function buildFromRaw(raw: Record<string, unknown>): FormResult<Blueprint> {
   }
 }
 
-// ==================
 // 🔢 数値入力の解釈
-// ==================
 
-// -----------------------------
 // 🔢 閾値の入力を整数へ解釈する
-// -----------------------------
 export function parseThreshold(raw: string): FormResult<number> {
   const failure = `閾値は 1 から ${MAX_REACTION_THRESHOLD} の整数で入力してください`;
   const trimmed = raw.trim();
@@ -102,9 +90,7 @@ export function parseThreshold(raw: string): FormResult<number> {
   return ok(value);
 }
 
-// -----------------------------------------------------------
-// ⏱️ 間隔の入力を分へ解釈する（空欄は null = 間隔を使わない）
-// -----------------------------------------------------------
+// 📌 ⏱️ 間隔の入力を分へ解釈する（空欄は null = 間隔を使わない）
 export function parseIntervalMinutes(raw: string): FormResult<number | null> {
   const failure = `間隔は 1 から ${MAX_SCHEDULE_INTERVAL_MINUTES} の整数 (分) で入力してください`;
   const trimmed = raw.trim();
@@ -115,9 +101,7 @@ export function parseIntervalMinutes(raw: string): FormResult<number | null> {
   return ok(value);
 }
 
-// ===========================
 // 👍 リアクション自動化の構築
-// ===========================
 
 export function buildReactionBlueprint(
   input: ReactionFormInput,
@@ -157,9 +141,7 @@ export function buildReactionBlueprint(
   });
 }
 
-// ===========================
-// ⏰ スケジュール自動化の構築
-// ===========================
+// 🕐 ⏰ スケジュール自動化の構築
 
 export function buildScheduleBlueprint(
   input: ScheduleFormInput,
@@ -208,13 +190,9 @@ export function buildScheduleBlueprint(
   });
 }
 
-// ===================================
 // 📢 送信先チャンネルの取得と付け替え
-// ===================================
 
-// ------------------------------------------------------------
 // 📢 自動化 Blueprint の送信先チャンネルを返す（自動化でなければ null）
-// ------------------------------------------------------------
 export function getAutomationChannelId(blueprint: Blueprint): string | null {
   if (
     blueprint.trigger.type === "reaction" ||
@@ -225,10 +203,8 @@ export function getAutomationChannelId(blueprint: Blueprint): string | null {
   return null;
 }
 
-// ------------------------------------------------------------
 // 📢 共有コード読み込み用: 送信先を読み込み先ギルドのチャンネルへ差し替える。
 // Trigger と sendToChannel アクションの両方を差し替え、検証し直して返す。
-// ------------------------------------------------------------
 export function remapAutomationChannel(
   blueprint: Blueprint,
   channelId: string,
@@ -243,14 +219,10 @@ export function remapAutomationChannel(
   return validateBlueprint(copy);
 }
 
-// =================================
 // 📝 Blueprint → フォーム（編集用）
-// =================================
 
-// ------------------------------------------------------------
 // 📝 フォームで扱える形の自動化だけを復元する:
 // Trigger 本体と単一の sendToChannel アクションが一致していること。
-// ------------------------------------------------------------
 export function extractAutomationForm(
   blueprint: Blueprint,
 ): FormResult<AutomationForm> {

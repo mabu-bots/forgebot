@@ -1,6 +1,4 @@
-// ==================================
-// READY ウォッチドッグの判定ロジック
-// ==================================
+// 🔧 READY ウォッチドッグの判定ロジック
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ReadyWatchdog } from "../src/watchdog.js";

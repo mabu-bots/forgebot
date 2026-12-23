@@ -39,9 +39,7 @@ function reactionBlueprint(): Blueprint {
   });
 }
 
-// ------------------------------------------------------------
 // 🔧 テスト用に任意のペイロードから正しいチェックサムのコードを組み立てる
-// ------------------------------------------------------------
 function craftCode(payloadObject: unknown): string {
   const payload = gzipSync(Buffer.from(JSON.stringify(payloadObject), "utf-8"));
   const checksum = createHash("sha256")

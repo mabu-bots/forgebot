@@ -1,9 +1,7 @@
-// ============================================================
 // 🚀 起動エントリポイント
 // 設定読み込み → ストア開設 → クライアント生成 → ウォッチドッグ →
 // プラグイン読み込み → ハンドラ登録 → ログイン、の順で起動する。
 // 終了シグナルではスケジューラ停止・切断・ストアを閉じて終わる。
-// ============================================================
 
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -32,14 +30,10 @@ async function main(): Promise<void> {
   }
   const store = new Store(config.dbPath);
   const client = createClient();
-  // ------------------------------------------------------------
   // 🐶 READY が来ない停滞を検知してプロセスを落とす（pm2 が再起動する）
-  // ------------------------------------------------------------
   attachReadyWatchdog(client);
-  // ------------------------------------------------------------
   // 🔌 既定プラグイン（dice）に、plugins ディレクトリの分を足す。
   // 配置の候補は dist/src から見た2通りを順に試す。
-  // ------------------------------------------------------------
   const registry = createDefaultRegistry();
   const here = dirname(fileURLToPath(import.meta.url));
   for (const pluginsDir of [
@@ -63,9 +57,7 @@ async function main(): Promise<void> {
     plugins: registry,
   });
 
-  // -------------------------------
   // 🧹 終了処理（二重実行防止つき）
-  // -------------------------------
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
     if (shuttingDown) return;

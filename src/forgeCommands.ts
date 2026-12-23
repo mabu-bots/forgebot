@@ -1,9 +1,7 @@
-// ============================================================
 // 🛠️ /forge サブコマンドのハンドラ群
 // 各ハンドラは ephemeral で返信する。保存を伴う操作は原則として
 // 「プレビュー（または内容表示）→ 確認ボタン」の形にし、
 // ボタンを押すまでストアへ書き込まない。
-// ============================================================
 
 import {
   ActionRowBuilder,
@@ -56,9 +54,7 @@ import { validateMemoryProposal } from "./memory.js";
 import { RenderError } from "./render.js";
 import { encodeShareCode } from "./shareCode.js";
 
-// ==================
 // 📊 status
-// ==================
 
 export async function handleStatus(
   interaction: ChatInputCommandInteraction,
@@ -89,13 +85,9 @@ export async function handleStatus(
   });
 }
 
-// ==================
 // 🧠 memory グループ
-// ==================
 
-// ------------------
 // 🧠 候補を登録する
-// ------------------
 export async function handleMemoryPropose(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -123,9 +115,7 @@ export async function handleMemoryPropose(
   });
 }
 
-// -------------------------------
 // 🧠 一覧を承認状態つきで表示する
-// -------------------------------
 export async function handleMemoryList(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -155,9 +145,7 @@ export async function handleMemoryList(
   });
 }
 
-// ------------------
 // 🧠 候補を承認する
-// ------------------
 export async function handleMemoryApprove(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -171,9 +159,7 @@ export async function handleMemoryApprove(
   });
 }
 
-// ------------------
 // 🧠 候補を却下する
-// ------------------
 export async function handleMemoryReject(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -187,9 +173,7 @@ export async function handleMemoryReject(
   });
 }
 
-// ------------------
 // 🧠 記憶を削除する
-// ------------------
 export async function handleMemoryDelete(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -203,9 +187,7 @@ export async function handleMemoryDelete(
   });
 }
 
-// -----------------------------------
 // 🧠 自動提案の有効・無効を切り替える
-// -----------------------------------
 export async function handleMemoryAutoSetEnabled(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -220,13 +202,9 @@ export async function handleMemoryAutoSetEnabled(
   });
 }
 
-// ==================
 // 🔌 plugin グループ
-// ==================
 
-// ---------------------------------------------------------
 // 🔌 読み込み済みプラグインとギルドごとの有効状態を表示する
-// ---------------------------------------------------------
 export async function handlePluginList(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -254,9 +232,7 @@ export async function handlePluginList(
   });
 }
 
-// -------------------------------------
 // 🔌 プラグインの有効・無効を切り替える
-// -------------------------------------
 export async function handlePluginSetEnabled(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -278,13 +254,9 @@ export async function handlePluginSetEnabled(
   });
 }
 
-// ====================
 // 🖼️ template グループ
-// ====================
 
-// -----------------------------------
 // 🖼️ 公式テンプレートの一覧を表示する
-// -----------------------------------
 export async function handleTemplateList(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
@@ -298,10 +270,8 @@ export async function handleTemplateList(
   });
 }
 
-// ------------------------------------------------------------
 // 🖼️ テンプレートを取り込む。自動化テンプレートは送信先チャンネルの
 // 選択から始め、それ以外は確認ボタン付きで提示する（即保存はしない）。
-// ------------------------------------------------------------
 export async function handleTemplateUse(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -369,13 +339,9 @@ export async function handleTemplateUse(
   });
 }
 
-// ================================
 // 📝 create / list / delete / edit
-// ================================
 
-// ---------------------
 // 📝 作成モーダルを開く
-// ---------------------
 export async function handleCreate(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
@@ -384,9 +350,7 @@ export async function handleCreate(
   );
 }
 
-// ------------------------------------------------------
 // 📋 Blueprint の一覧（自動化も Trigger 種別つきで含む）
-// ------------------------------------------------------
 export async function handleList(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -414,9 +378,7 @@ export async function handleList(
   });
 }
 
-// -----------------------------
 // 🗑️ 削除の確認ボタンを提示する
-// -----------------------------
 export async function handleDeleteCommand(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -441,9 +403,7 @@ export async function handleDeleteCommand(
   });
 }
 
-// ------------------------------------------------------------
 // 📝 編集モーダルを開く（自動化は自動化フォーム、送信先は据え置き）
-// ------------------------------------------------------------
 export async function handleEdit(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -496,13 +456,9 @@ export async function handleEdit(
   );
 }
 
-// ==================
 // 📦 data グループ
-// ==================
 
-// -------------------------------------------
 // 📤 ギルドのデータを JSON ファイルで書き出す
-// -------------------------------------------
 export async function handleDataExport(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -520,9 +476,7 @@ export async function handleDataExport(
   });
 }
 
-// -------------------------------------
 // 🗑️ データ全削除の確認ボタンを提示する
-// -------------------------------------
 export async function handleDataDeleteCommand(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -541,13 +495,9 @@ export async function handleDataDeleteCommand(
   });
 }
 
-// ==================
 // 🤖 auto グループ
-// ==================
 
-// -----------------------------------
 // 🤖 Trigger 種別の選択メニューを出す
-// -----------------------------------
 export async function handleAutoCreateStart(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
@@ -575,13 +525,9 @@ export async function handleAutoCreateStart(
   });
 }
 
-// ==================
 // 🔗 share / import
-// ==================
 
-// ---------------------------------------------------------
 // 🔗 共有コードを表示する（長い場合は .txt ファイルで添付）
-// ---------------------------------------------------------
 export async function handleShare(
   interaction: ChatInputCommandInteraction,
   deps: ClientDeps,
@@ -614,26 +560,20 @@ export async function handleShare(
   });
 }
 
-// -----------------------------------
 // 🔗 共有コード読み込みモーダルを開く
-// -----------------------------------
 export async function handleImportCommand(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
   await interaction.showModal(buildImportModal());
 }
 
-// =========================
 // 👀 保存前プレビューの提示
-// =========================
 
 export type PreviewInteraction =
   ModalSubmitInteraction | ChannelSelectMenuInteraction;
 
-// ----------------------------------------------------------
 // 👀 チェック → プレビュー描画 → ドラフト登録 → ボタン提示。
 // この時点ではストアへ書き込まない。
-// ----------------------------------------------------------
 export async function presentBlueprintDraft(
   interaction: PreviewInteraction,
   deps: ClientDeps,

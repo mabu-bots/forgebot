@@ -1,15 +1,11 @@
-// ============================================================
 // 📐 Blueprint のデータモデルと検証
 // Blueprint = Trigger + Conditions + Actions + Presentation。
 // カスタムコマンドは Trigger が slash の Blueprint であり、
 // 自動化は Trigger が reaction / schedule の Blueprint である。
 // validateBlueprint は未知の入力を検証し、正規化した Blueprint
 // だけを返す。保存・共有コード・ギャラリーの全経路がこれを通る。
-// ============================================================
 
-// ------------------------------------------------------------
 // 👍 リアクション Trigger（閾値到達で channelId へ template を送る）
-// ------------------------------------------------------------
 export type ReactionTrigger = {
   type: "reaction";
   emoji?: string;
@@ -18,9 +14,7 @@ export type ReactionTrigger = {
   template: string;
 };
 
-// ------------------------------------------------------------
-// ⏰ スケジュール Trigger（dailyTime か intervalMinutes のどちらか一方）
-// ------------------------------------------------------------
+// 🕐 ⏰ スケジュール Trigger（dailyTime か intervalMinutes のどちらか一方）
 export type ScheduleTrigger = {
   type: "schedule";
   intervalMinutes?: number;
@@ -75,26 +69,18 @@ export interface Blueprint {
   cooldownSeconds?: number;
 }
 
-// ==================
 // 📏 上限値
-// ==================
 
 export const MAX_ACTIONS = 10;
 export const MAX_CONDITIONS = 10;
 export const MAX_BLUEPRINT_NAME_LENGTH = 32;
 export const MAX_REACTION_THRESHOLD = 1000;
-// ------------------
-// 30日
-// ------------------
+// 📌 30日
 export const MAX_SCHEDULE_INTERVAL_MINUTES = 43200;
-// ------------------
-// 24時間
-// ------------------
+// 🕐 24時間
 export const MAX_COOLDOWN_SECONDS = 86400;
 export const MAX_COUNTER_AMOUNT = 1000;
-// -----------------------------------------------------------
 // 🎨 Embed の既定色（グラファイト）。声のルールで固定している
-// -----------------------------------------------------------
 export const GRAPHITE = 0x3a3f4a;
 
 const KNOWN_CONDITION_TYPES: ReadonlySet<string> = new Set([
@@ -112,9 +98,7 @@ const KNOWN_ACTION_TYPES: ReadonlySet<string> = new Set([
 ]);
 const DAILY_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-// =========================
 // ❌ 検証エラーと小さな道具
-// =========================
 
 export class BlueprintValidationError extends Error {
   constructor(message: string) {
@@ -131,9 +115,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// -----------------------------------------------------------
 // 🔑 必須の文字列フィールドを取り出す（空・欠落は検証エラー）
-// -----------------------------------------------------------
 function requireText(value: unknown, field: string, owner: string): string {
   if (typeof value !== "string" || value.trim() === "") {
     fail(`${owner} block requires a non-empty "${field}"`);
@@ -141,9 +123,7 @@ function requireText(value: unknown, field: string, owner: string): string {
   return value;
 }
 
-// ------------------------------------------------------------
 // 🔍 プラグインブロック共通の plugin / block / params を検証する
-// ------------------------------------------------------------
 function pluginFields(
   raw: Record<string, unknown>,
   owner: string,
@@ -156,9 +136,7 @@ function pluginFields(
   return { plugin, block, params: raw.params ?? {} };
 }
 
-// ==================
 // 🔍 Trigger の検証
-// ==================
 
 function validateTrigger(raw: unknown): Trigger {
   if (!isRecord(raw) || typeof raw.type !== "string") {
@@ -171,10 +149,8 @@ function validateTrigger(raw: unknown): Trigger {
         command: requireText(raw.command, "command", "slash trigger"),
       };
     case "event":
-      // ---------------------------------------------------
       // ⚠️ event Trigger は未実装。保存できても実行されない
       // Blueprint が生まれるため、検証の時点で弾く。
-      // ---------------------------------------------------
       fail("event trigger is not supported yet");
     case "reaction":
       return validateReactionTrigger(raw);
@@ -185,9 +161,7 @@ function validateTrigger(raw: unknown): Trigger {
   }
 }
 
-// ----------------------------------
 // 👍 リアクション Trigger を検証する
-// ----------------------------------
 function validateReactionTrigger(
   raw: Record<string, unknown>,
 ): ReactionTrigger {
@@ -214,9 +188,7 @@ function validateReactionTrigger(
   return trigger;
 }
 
-// ----------------------------------
-// ⏰ スケジュール Trigger を検証する
-// ----------------------------------
+// 🧪 ⏰ スケジュール Trigger を検証する
 function validateScheduleTrigger(
   raw: Record<string, unknown>,
 ): ScheduleTrigger {
@@ -267,9 +239,7 @@ function validateScheduleTrigger(
   return trigger;
 }
 
-// ===========================================
 // 🔍 Condition / Action / Presentation の検証
-// ===========================================
 
 function validateCondition(raw: unknown, index: number): Condition {
   if (!isRecord(raw) || typeof raw.type !== "string") {
@@ -390,9 +360,7 @@ function validatePresentation(raw: unknown): Presentation | undefined {
   return presentation;
 }
 
-// =======================
 // ✅ Blueprint 全体の検証
-// =======================
 
 export function validateBlueprint(input: unknown): Blueprint {
   if (!isRecord(input)) fail("Blueprint must be an object");

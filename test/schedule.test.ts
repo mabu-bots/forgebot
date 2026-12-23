@@ -94,9 +94,7 @@ test("日次スケジュール (UTC) は当日の実行時刻を基準に判定�
 
 test("日次スケジュール (Asia/Tokyo) はタイムゾーン境界で判定する", () => {
   const trigger = dailyTrigger("09:00", "Asia/Tokyo");
-  // --------------------------------------------
-  // 2026-01-01T00:30:00Z は東京では 1月1日 09:30
-  // --------------------------------------------
+  // 📌 2026-01-01T00:30:00Z は東京では 1月1日 09:30
   const now = new Date("2026-01-01T00:30:00Z");
   assert.deepEqual(
     lastDailyOccurrence(trigger, now),
@@ -118,9 +116,7 @@ test("日次スケジュール (Asia/Tokyo) はタイムゾーン境界で判定
 
 test("nextDailyOccurrence は当日の時刻前なら当日を返す", () => {
   const trigger = dailyTrigger("09:00", "Asia/Tokyo");
-  // --------------------------------------------
-  // 2025-12-31T23:30:00Z は東京では 1月1日 08:30
-  // --------------------------------------------
+  // 📌 2025-12-31T23:30:00Z は東京では 1月1日 08:30
   const now = new Date("2025-12-31T23:30:00Z");
   assert.deepEqual(
     nextDailyOccurrence(trigger, now),

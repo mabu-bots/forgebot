@@ -1,10 +1,8 @@
-// ============================================================
 // 🔗 共有コードの符号化と復号
 // 形式: FORGE1-<SHA-256 先頭8桁>-<gzip 圧縮した JSON の base64url>
 // JSON は { version: 1, blueprint: <Blueprint> }。
 // チェックサムで改ざんを検出し、展開後のサイズに上限を設けて
 // zip bomb 的な入力から守る。復号後は必ず validateBlueprint を通す。
-// ============================================================
 
 import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -18,14 +16,10 @@ export const SHARE_CODE_PREFIX = "FORGE1-";
 export const SHARE_CODE_VERSION = 1;
 
 const CHECKSUM_LENGTH = 8;
-// ------------------
-// 展開後 1 MiB まで
-// ------------------
+// 📌 展開後 1 MiB まで
 const MAX_PAYLOAD_JSON_BYTES = 1024 * 1024;
 
-// -------------------------------------------
 // ❌ 共有コードとして読み込めない場合のエラー
-// -------------------------------------------
 export class ShareCodeError extends Error {
   constructor(message: string) {
     super(message);
@@ -37,9 +31,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// ------------------------------------------------
 // 🔑 ペイロードのチェックサム（SHA-256 の先頭8桁）
-// ------------------------------------------------
 function checksumOf(payload: Buffer): string {
   return createHash("sha256")
     .update(payload)
@@ -47,9 +39,7 @@ function checksumOf(payload: Buffer): string {
     .slice(0, CHECKSUM_LENGTH);
 }
 
-// ==================
 // 📤 符号化
-// ==================
 
 export function encodeShareCode(blueprint: Blueprint): string {
   const json = JSON.stringify({ version: SHARE_CODE_VERSION, blueprint });
@@ -58,14 +48,10 @@ export function encodeShareCode(blueprint: Blueprint): string {
   return `${SHARE_CODE_PREFIX}${checksumOf(payload)}-${body}`;
 }
 
-// ==================
 // 📥 復号と検証
-// ==================
 
 export function decodeShareCode(code: string): Blueprint {
-  // ---------------------------------------------
   // 📭 貼り付け時に混ざる空白・改行は先に取り除く
-  // ---------------------------------------------
   const compact = code.replace(/\s+/g, "");
   if (!compact.startsWith(SHARE_CODE_PREFIX)) {
     throw new ShareCodeError(

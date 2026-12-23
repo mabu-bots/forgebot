@@ -1,9 +1,7 @@
-// ============================================================
 // 📝 Blueprint 作成フォームの変換
 // モーダルの4項目（名前・テンプレート・クールダウン・カウンターキー）
 // と Blueprint の相互変換を担う。編集時は、フォームで扱える単純な
 // 形の Blueprint だけを復元し、それ以外は理由を返して断る。
-// ============================================================
 
 import {
   BlueprintValidationError,
@@ -16,9 +14,7 @@ import { renderTemplate } from "./render.js";
 
 export const MAX_TEMPLATE_LENGTH = 2000;
 export const MAX_COUNTER_KEY_LENGTH = 32;
-// ----------------------------------------------------------
 // 📏 クールダウン上限は Blueprint 検証と共通の定数を正とする
-// ----------------------------------------------------------
 export { MAX_COOLDOWN_SECONDS } from "./blueprint.js";
 
 export interface BlueprintFormInput {
@@ -39,20 +35,14 @@ function err<T>(message: string): FormResult<T> {
   return { ok: false, message };
 }
 
-// ===========================================
 // 🔤 名前・クールダウン・カウンターキーの解釈
-// ===========================================
 
-// ----------------------------------------------------
 // 💡 Discord のスラッシュコマンド名: 1〜32文字、
 // 文字・数字・ハイフン・アンダースコア（日本語可）。
 // 入力は先に小文字化するので、大文字はエラーにしない。
-// ----------------------------------------------------
 const NAME_PATTERN = /^[-\p{L}\p{N}_]+$/u;
 
-// -----------------------------------------
 // 🔤 コマンド名を検証し、小文字へ正規化する
-// -----------------------------------------
 export function validateCommandName(raw: string): FormResult<string> {
   const name = raw.trim().toLowerCase();
   if (name === "") return err("名前が空です");
@@ -67,9 +57,7 @@ export function validateCommandName(raw: string): FormResult<string> {
   return ok(name);
 }
 
-// -----------------------------------------------
-// ⏳ クールダウンの入力を秒へ解釈する（空欄は 0）
-// -----------------------------------------------
+// 📌 ⏳ クールダウンの入力を秒へ解釈する（空欄は 0）
 export function parseCooldownSeconds(raw: string): FormResult<number> {
   const failure = `クールダウンは 0 から ${MAX_COOLDOWN_SECONDS} の整数 (秒) で入力してください`;
   const trimmed = raw.trim();
@@ -82,9 +70,7 @@ export function parseCooldownSeconds(raw: string): FormResult<number> {
 
 const COUNTER_KEY_PATTERN = /^[-\p{L}\p{N}_]+$/u;
 
-// -----------------------------------------------------------
 // 🔢 カウンターキーを検証する（空欄は null = カウンターなし）
-// -----------------------------------------------------------
 export function parseCounterKey(raw: string): FormResult<string | null> {
   const key = raw.trim();
   if (key === "") return ok(null);
@@ -101,14 +87,10 @@ export function parseCounterKey(raw: string): FormResult<string | null> {
   return ok(key);
 }
 
-// =======================
 // 📝 フォーム → Blueprint
-// =======================
 
-// ------------------------------------------------------------
 // 🛠️ フォーム入力から Blueprint を組み立てる。
 // アクションは「カウンター加算（任意）→ 返信」の順で固定する。
-// ------------------------------------------------------------
 export function buildBlueprintFromForm(
   input: BlueprintFormInput,
 ): FormResult<Blueprint> {
@@ -150,16 +132,12 @@ export function buildBlueprintFromForm(
   }
 }
 
-// =================================
 // 📝 Blueprint → フォーム（編集用）
-// =================================
 
-// -----------------------------------------------------
 // 📝 フォームで扱える形だけを復元する:
 // - Trigger が slash
 // - 条件は無し、または always が1つだけ
 // - アクションは「返信のみ」か「カウンター加算 → 返信」
-// -----------------------------------------------------
 export function extractSimpleForm(
   blueprint: Blueprint,
 ): FormResult<BlueprintFormInput> {
@@ -205,9 +183,7 @@ export function extractSimpleForm(
   });
 }
 
-// =========================
 // 👀 保存前プレビューの描画
-// =========================
 
 export interface PreviewContext {
   user: string;
@@ -218,10 +194,8 @@ export interface PreviewContext {
   getMemory?: (key: string) => string | null;
 }
 
-// ------------------------------------------------------------
 // 👀 保存前に見せる描画例。カウンターは加算後の値で見せるが、
 // 実データは変更しない（加算分は内部のオフセットで表現する）。
-// ------------------------------------------------------------
 export function renderBlueprintPreview(
   blueprint: Blueprint,
   ctx: PreviewContext,

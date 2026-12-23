@@ -1,8 +1,6 @@
-// =======================================================
-// ▶️ Blueprint の実行と配信
+// 📨 ▶️ Blueprint の実行と配信
 // /c による手動実行、チャンネルへの送信（権限確認つき）、
 // リアクション Trigger の処理、スケジューラを担う。
-// =======================================================
 
 import {
   EmbedBuilder,
@@ -27,9 +25,7 @@ import { executeBlueprint, type IntendedAction } from "./engine.js";
 import { matchesReactionTrigger, reactionCountFor } from "./reactionTrigger.js";
 import { isScheduleDue } from "./schedule.js";
 
-// ====================
-// ▶️ /c による手動実行
-// ====================
+// 📌 ▶️ /c による手動実行
 
 export async function handleRun(
   interaction: ChatInputCommandInteraction,
@@ -75,10 +71,8 @@ export async function handleRun(
     });
     return;
   }
-  // ---------------------------------------------------
   // 📤 チャンネル送信アクションは /c では実行されない。
   // 黙って捨てず、注記として返信に含める。
-  // ---------------------------------------------------
   const channelNote = result.actions.some(
     (action) => action.type === "sendToChannel",
   )
@@ -107,16 +101,12 @@ export async function handleRun(
   });
 }
 
-// =====================
 // 📤 チャンネルへの送信
-// =====================
 
 type SendAction = Extract<IntendedAction, { type: "sendToChannel" }>;
 
-// ------------------------------------------------------------
 // 📤 送信先が「同じギルドのテキストチャンネル」で、Bot に
 // 閲覧・送信権限がある場合だけ送る。送れない場合は警告ログを出して false。
-// ------------------------------------------------------------
 export async function deliverToChannel(
   client: Client,
   guildId: string,
@@ -173,16 +163,12 @@ export async function deliverToChannel(
   }
 }
 
-// =======================
 // 👍 リアクション Trigger
-// =======================
 
-// ------------------------------------------------------------
 // 💬 発火したメッセージを名言候補として自動提案する。
 // キーはメッセージ ID から決定的に作られ、Store 側で既存キーを
 // 上書きしないため、候補はメッセージごとに1件だけになる。
 // ギルド単位の無効化（isAutoMemoryEnabled）もここで尊重する。
-// ------------------------------------------------------------
 function proposeAutoMemoryForMessage(
   deps: ClientDeps,
   guildId: string,
@@ -199,9 +185,7 @@ function proposeAutoMemoryForMessage(
   deps.store.proposeMemoryIfAbsent(guildId, proposal);
 }
 
-// ------------------------------------------------------------
 // 👍 リアクションが付いたら、そのギルドの reaction Trigger を照合する
-// ------------------------------------------------------------
 export async function handleReactionAdd(
   client: Client,
   deps: ClientDeps,
@@ -227,10 +211,8 @@ export async function handleReactionAdd(
     if (blueprints.length === 0) return;
     const author = message.author;
     if (author === null) return;
-    // ------------------------------------------------------------
     // 🔢 件数は文字列表現・名前・ID の全表記で引けるように登録する。
     // Trigger 側の絵文字指定がどの表記でも一致するようにするため。
-    // ------------------------------------------------------------
     const emojiCounts: Record<string, number> = {};
     let totalCount = 0;
     for (const entry of message.reactions.cache.values()) {
@@ -270,12 +252,10 @@ export async function handleReactionAdd(
         },
       );
       if (result.status !== "ok") continue;
-      // ----------------------------------------------------------
       // 📝 送信より先に発火を記録する。同時に届いたリアクションで
       // 二重送信しないためで、記録できなかった場合はここで止める。
       // 照合から記録まで await を挟まないため、送信以外の副作用
       // （カウンター・変数）も二重に適用されることはない。
-      // ----------------------------------------------------------
       if (
         !deps.store.markAutomationFired(guildId, blueprint.name, message.id)
       ) {
@@ -298,26 +278,20 @@ export async function handleReactionAdd(
   }
 }
 
-// ==================
-// ⏰ スケジューラ
-// ==================
+// 📌 ⏰ スケジューラ
 
 export interface SchedulerHandle {
   stop: () => void;
 }
 
-// ----------------------------------------------------------
-// ⏰ 30秒ごとに全ギルドのスケジュール Blueprint を確認し、
+// 🧪 ⏰ 30秒ごとに全ギルドのスケジュール Blueprint を確認し、
 // 実行時刻に達したものを送信する。最終実行時刻は送信より先に
 // 記録し、再起動や次回 tick での二重発火を防ぐ。
-// ----------------------------------------------------------
 export function startScheduler(
   client: Client,
   deps: ClientDeps,
 ): SchedulerHandle {
-  // --------------------------------------------------------
   // 🛡️ tick の多重実行ガード（前回が終わるまで次を始めない）
-  // --------------------------------------------------------
   let tickInFlight = false;
   const tick = async (): Promise<void> => {
     if (tickInFlight) return;
@@ -365,9 +339,7 @@ export function startScheduler(
   const timer = setInterval(() => {
     void tick();
   }, SCHEDULER_INTERVAL_MS);
-  // ---------------------------------------
   // 💓 タイマーだけでプロセスを生存させない
-  // ---------------------------------------
   timer.unref();
   return {
     stop: () => {
