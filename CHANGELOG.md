@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `engines.node` を実態に合わせて `>=22 <27` から `>=22.13.0 <27` へ是正（`node:sqlite` がフラグなしで使える版からのため）。
+
 - ドキュメントを英日二本立てにした: `README.md`（英語）/ `README.ja.md`（日本語）、`CONTRIBUTING.md`（英語）/ `CONTRIBUTING.ja.md`（日本語）、`SECURITY.ja.md` を追加し、各冒頭に言語切替リンクを付けた。あわせて README のクイックスタートを実態へ是正した（`.env` は自動読み込みされないため export が必要、`npm ci`、ライセンス節の追加）
 
 - CI: Node 22 / 24 / 26（engines `>=22 <27` の下限〜上限）と Windows で

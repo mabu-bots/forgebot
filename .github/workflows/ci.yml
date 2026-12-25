@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 💡 engines（>=22 <27）の下限・現行 LTS・上限側と Windows を検証する
+          # 💡 engines の下限側・現行 LTS・上限側と Windows を検証する
           - os: ubuntu-latest
             node: 22
           - os: ubuntu-latest
