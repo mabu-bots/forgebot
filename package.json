@@ -22,7 +22,8 @@
     "start": "node dist/src/index.js",
     "test": "node scripts/run-tests.mjs",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-boundaries.mjs && node scripts/check-public.mjs --history"
+    "check": "node scripts/check-boundaries.mjs && node scripts/check-public.mjs --history",
+    "audit": "npm audit --audit-level=high"
   },
   "type": "module",
   "version": "1.0.0",
