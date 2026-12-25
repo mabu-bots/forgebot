@@ -15,6 +15,8 @@
 - Release: タグと package.json の版一致、型検査・スキャン・テストを
   通してから作成するようにし、CHANGELOG の節は見出し完全一致で拾う。
 - `.gitattributes` を追加し、Windows でも改行コードが揃うようにした。
+- テストのプラグインパス解決を Windows でも動く形に直した（CI の
+  Windows ジョブで発覚）。
 
 ## v1.0.0（2026-11-28）
 

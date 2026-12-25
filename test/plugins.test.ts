@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { validateBlueprint } from "../src/blueprint.js";
 import { CooldownTracker } from "../src/cooldown.js";
@@ -221,8 +222,9 @@ test("ディレクトリから読み込み、不正なプラグインは隔離�
 });
 
 test("同梱の dice ディレクトリを読み込める", async () => {
+  // 💡 URL.pathname は Windows で /C:/... になり壊れるため fileURLToPath を使う
   const { registry, result } = await loadPluginsFromDir(
-    new URL("../plugins", import.meta.url).pathname,
+    fileURLToPath(new URL("../plugins", import.meta.url)),
   );
   assert.ok(result.loaded.includes("dice"));
   assert.ok(registry.hasCondition("dice", "diceAtLeast"));
