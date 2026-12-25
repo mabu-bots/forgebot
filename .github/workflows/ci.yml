@@ -11,21 +11,40 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
+  # 💡 main への push はキャンセルせず、PR の古い実行だけ止める
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: check (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    strategy:
+      # 💡 1件失敗しても残りの組み合わせの結果を見られるようにする
+      fail-fast: false
+      matrix:
+        include:
+          # 💡 engines（>=22 <27）の下限・現行 LTS・上限側と Windows を検証する
+          - os: ubuntu-latest
+            node: 22
+          - os: ubuntu-latest
+            node: 24
+          - os: ubuntu-latest
+            node: 26
+          - os: windows-latest
+            node: 24
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # 💡 公開前スキャンの履歴検査に全履歴が要る
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
+      - run: npm run check
       - run: npm test

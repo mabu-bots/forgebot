@@ -20,8 +20,9 @@
     "format:check": "prettier --check .",
     "register": "tsx src/register.ts",
     "start": "node dist/src/index.js",
-    "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "node scripts/run-tests.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check-boundaries.mjs && node scripts/check-public.mjs --history"
   },
   "type": "module",
   "version": "1.0.0",

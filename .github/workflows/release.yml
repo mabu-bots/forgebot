@@ -6,31 +6,59 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    # 🔐 Release 作成に必要な最小権限だけをこのジョブに付与する
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # 💡 無検証で公開しない: 版一致・検査・テストを通してから作る
+      - name: タグと package.json の版が一致するか確認する
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$version" ]; then
+            echo "タグ $TAG と package.json の版 v$version が一致しません" >&2
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check
+      - run: npm test
       - name: CHANGELOGの該当節でReleaseを作成する
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           python3 - <<'PY'
-          import os, pathlib, sys
+          import os, pathlib, re, sys
           tag = os.environ["TAG"]
           lines = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+          # 💡 見出しがその版そのものである節だけを拾う（部分一致で誤認しない）
+          heading = re.compile(r"^## \[?" + re.escape(tag) + r"\]?(?:[ （(]|$)")
           section, capturing = [], False
           for line in lines:
               if line.startswith("## "):
                   if capturing:
                       break
-                  capturing = tag in line
+                  capturing = bool(heading.match(line))
                   continue
               if capturing:
                   section.append(line)

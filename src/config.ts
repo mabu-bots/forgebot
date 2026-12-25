@@ -18,11 +18,30 @@ export interface ForgeConfig {
   dbPath: string;
 }
 
-// 🔍 真偽値として解釈する（1 / true / yes のみ真、それ以外は偽）
-function parseBooleanFlag(value: string | undefined): boolean {
+const SNOWFLAKE = /^\d{17,20}$/;
+
+// 🔍 Discord ID（17〜20桁の数字）であることを確認する
+function requireSnowflake(name: string, value: string): string {
+  if (!SNOWFLAKE.test(value)) {
+    throw new ConfigError(
+      `${name} は Discord の ID（17〜20桁の数字）でなければなりません`,
+    );
+  }
+  return value;
+}
+
+// 🔍 全局停止スイッチを解釈する。不明値は「止めたつもりで止まらない」
+// 事故を防ぐため黙って偽に倒さず、起動を止めて知らせる
+function parseBooleanFlag(name: string, value: string | undefined): boolean {
   if (value === undefined) return false;
   const text = value.trim().toLowerCase();
-  return text === "1" || text === "true" || text === "yes";
+  if (text === "" || text === "0" || text === "false" || text === "no") {
+    return false;
+  }
+  if (text === "1" || text === "true" || text === "yes") return true;
+  throw new ConfigError(
+    `${name} の値が不明です（1 / true / yes / 0 / false / no のいずれか）`,
+  );
 }
 
 // ⚙️ 環境変数を ForgeConfig へ変換する（必須不足は ConfigError）
@@ -41,9 +60,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ForgeConfig {
   const dbPath = env.FORGE_DB_PATH?.trim() ?? "";
   return {
     token,
-    clientId,
-    guildId: guildId === "" ? null : guildId,
-    disabled: parseBooleanFlag(env.FORGE_DISABLED),
+    clientId: requireSnowflake("DISCORD_CLIENT_ID", clientId),
+    guildId:
+      guildId === "" ? null : requireSnowflake("DISCORD_GUILD_ID", guildId),
+    disabled: parseBooleanFlag("FORGE_DISABLED", env.FORGE_DISABLED),
     dbPath: dbPath === "" ? "data/forge.sqlite" : dbPath,
   };
 }
