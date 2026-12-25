@@ -1,28 +1,31 @@
-# 🤝 コントリビューション
+# 🤝 Contributing
 
-開発の流れは **Issue → ブランチ → PR → CI → マージ** で統一する。
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
 
-## 💡 Issue
+The development flow is unified as **Issue → branch → PR → CI → merge**.
 
-- 作業は Issue から始める。目的・作業内容・完了条件を書く。
-- テンプレート（`.github/ISSUE_TEMPLATE/`）を使う。
+## 💡 Issues
 
-## 🌿 ブランチ
+- Start work from an issue. Write the purpose, the work to do, and the
+  definition of done.
+- Use the templates in `.github/ISSUE_TEMPLATE/`.
 
-- `main` から切る。命名は `<type>/<issue番号>-<slug>`。
-  例: `feat/12-share-code`、`fix/9-cooldown-check`
+## 🌿 Branches
 
-## ✍️ コミット
+- Branch from `main`. Name branches `<type>/<issue-number>-<slug>`.
+  Examples: `feat/12-share-code`, `fix/9-cooldown-check`
 
-- Conventional Commits（英語）で書く。
-  例: `feat: add share code export`、`fix: stop double fire on restart`
+## ✍️ Commits
 
-## 📬 Pull Request
+- Write Conventional Commits (in English).
+  Examples: `feat: add share code export`, `fix: stop double fire on restart`
 
-- PR テンプレートに沿って書き、本文に `Closes #<issue番号>` を含める。
-- CI がグリーンになってからマージする。マージ方式は
-  **Rebase and merge**、マージ後にブランチは削除する。
+## 📬 Pull requests
 
-## 🏷️ リリース
+- Follow the PR template and include `Closes #<issue-number>` in the body.
+- Merge after CI is green. The merge method is **Rebase and merge**, and
+  the branch is deleted after merging.
 
-- `main` でバージョンを上げ、タグ `vX.Y.Z` を打って Release を作る。
+## 🏷️ Releases
+
+- Bump the version on `main`, tag `vX.Y.Z`, and create a Release.
