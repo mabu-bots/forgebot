@@ -1,184 +1,177 @@
-# ⚒️ FORGE (forgebot)
+# ⚒️ FORGE（forgebot）
 
-[English](README.md) | [日本語](README.ja.md)
+[日本語](README.md) | [English](README.en.md)
 
-A Discord bot, designed to be run publicly, that lets users create their own
-commands and automations. The core is a single data format called a
-**Blueprint**: custom commands and automations alike are stored and executed
-as Blueprints. Share codes, per-server memory and affinity, plugins, and a
-template gallery are implemented. The terms of service and privacy policy
-are in [docs/legal/terms.md](docs/legal/terms.md) and
-[docs/legal/privacy.md](docs/legal/privacy.md) (Japanese).
+ユーザーが自分でコマンドと自動化を作れる、公開前提の Discord Bot。
+核になるのは **Blueprint** という単一のデータ形式で、カスタムコマンドも
+自動化も Blueprint として保存・実行する。共有コード、サーバーの記憶と
+親密度、プラグイン、テンプレートギャラリーまで実装している。
+利用規約とプライバシーポリシーは [利用規約](docs/legal/terms.md) と
+[プライバシーポリシー](docs/legal/privacy.md) にある。
 
-Note: the bot's user-facing messages are in Japanese.
+| 項目       | 内容                                        |
+| ---------- | ------------------------------------------- |
+| バージョン | v1.0.0                                      |
+| 状態       | 未デプロイ（Discord アプリ/トークン未作成） |
+| 稼働先     | –                                           |
+| 実装       | TypeScript（Node.js 22+、discord.js 14）    |
+| 更新履歴   | [CHANGELOG.md](CHANGELOG.md)                |
+| 設計判断   | [DESIGN.md](DESIGN.md)                      |
 
-| Item           | Detail                                          |
-| -------------- | ----------------------------------------------- |
-| Version        | v1.0.0                                          |
-| Status         | Not deployed (no Discord app/token created yet) |
-| Hosted at      | –                                               |
-| Implementation | TypeScript (Node.js 22+, discord.js 14)         |
-| Changelog      | [CHANGELOG.md](CHANGELOG.md)                    |
-| Design notes   | [DESIGN.md](DESIGN.md)                          |
-
-## 📖 Overview
+## 📖 概要
 
 ```
 Blueprint = Trigger + Conditions + Actions + Presentation
 ```
 
-- A custom command is a Blueprint whose Trigger is Slash
-- An automation is a Blueprint whose Trigger is a reaction or a schedule
-- Plugins integrate by adding new Condition / Action block types
+- カスタムコマンドは、Trigger が Slash の Blueprint である
+- 自動化は、Trigger がリアクション / スケジュールの Blueprint である
+- プラグインは、新しい Condition / Action ブロック種別を追加する形で統合する
 
-FORGE itself is a tool without a persona. It does not perform a tone of
-voice; only presentation (color, prefix, embed format) is treated as
-Presentation.
+FORGE 本体は人格を持たない道具である。口調の演出はせず、表示形式
+（色・接頭辞・Embed 形式）だけを Presentation として扱う。
 
-## ✨ Features
+## ✨ 機能
 
-### Creating Blueprints
+### Blueprint の作成
 
-`/forge create` opens a modal with these four fields.
+`/forge create` でモーダルが開く。入力項目は次の4つ。
 
-| Field              | Detail                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Command name       | 1-32 characters. Lowercase letters, digits, hyphens, underscores (Japanese allowed)                        |
-| Reply template     | Placeholders such as `{user}`, `{server}`, `{count:key}`, `{memory:key}`, `{random:1-100}`, `{choice:A,B}` |
-| Cooldown (seconds) | Optional. Integer from 0 to 86400                                                                          |
-| Counter key        | Optional. When set, that counter is incremented by 1 before rendering on each run                          |
+| 項目               | 内容                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| コマンド名         | 1〜32 文字。小文字の文字・数字・ハイフン・アンダースコア（日本語可）                          |
+| 返信テンプレート   | `{user}` `{server}` `{count:キー}` `{memory:キー}` `{random:1-100}` `{choice:A,B}` 等が使える |
+| クールダウン（秒） | 任意。0〜86400 の整数                                                                         |
+| カウンターキー     | 任意。指定すると実行のたびにそのカウンターを +1 してから描画する                              |
 
-On submit, a rendered preview (with the counter shown at its post-increment
-value, without changing real data) and Save / Cancel buttons appear. Data is
-only written to the store when saved. Pending confirmations expire after
-10 minutes, and only the creator can operate the buttons. The Blueprint
-limit is 100 per guild.
+送信すると、保存前に描画プレビュー（カウンターは加算後の値で表示し、
+実データは変更しない）と「保存 / キャンセル」ボタンが出る。保存した時点で
+初めてストアに書き込まれる。確認待ちの状態は10分で失効し、作成した
+本人以外はボタンを操作できない。ギルドごとの Blueprint 上限は100件。
 
-### Automations
+### 自動化
 
-`/forge auto create` walks through trigger type selection → destination
-channel selection → modal. Saving follows the same flow as Blueprint
-creation (preview → Save / Cancel).
+`/forge auto create` で、Trigger 種別の選択 → 送信先チャンネルの選択 →
+モーダルの順に作成する。保存の流れは Blueprint 作成と同じ
+（プレビュー → 保存 / キャンセル）。
 
-| Trigger  | Detail                                                                                                                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reaction | When a message's reaction count reaches the threshold, sends the template to the destination channel. With an emoji specified, that emoji's count is used; blank means the total. Fires once per message |
-| Schedule | Sends the template to the destination channel at a time (HH:MM, with timezone) or at an interval (minutes). The last run time is stored so restarts do not double-fire                                   |
+| Trigger      | 内容                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| リアクション | メッセージのリアクション数が閾値に達したら、送信先チャンネルへテンプレートを送信する。絵文字を指定するとその絵文字の数、空欄なら合計で判定する。メッセージごとに1回だけ発火する |
+| スケジュール | 時刻（HH:MM、タイムゾーン付き）または間隔（分）ごとに、送信先チャンネルへテンプレートを送信する。最終実行時刻を保存し、再起動で二重に発火しない                                 |
 
-Automation templates can use `{messageUrl}` (URL of the triggering message)
-and `{reactionCount}` (the reaction count used for the decision) in addition
-to `{user}` and `{server}`.
+自動化のテンプレートでは `{user}` `{server}` に加えて
+`{messageUrl}`（発火したメッセージの URL）と `{reactionCount}`
+（判定に使ったリアクション数）が使える。
 
-A member-join trigger is not implemented. Detecting `GuildMemberAdd`
-requires the privileged `GuildMembers` intent, and FORGE has a policy of not
-using privileged intents (see [DESIGN.md](DESIGN.md)).
+参加 Trigger（メンバー参加時）は実装していない。`GuildMemberAdd` の検知には
+Privileged Intent の `GuildMembers` が必要で、FORGE は Privileged Intent を
+使用しない方針のため見送っている（[DESIGN.md](DESIGN.md) 参照）。
 
-### Share codes
+### 共有コード
 
-`/forge share <name>` shows a Blueprint as a share code.
+`/forge share <name>` で Blueprint を共有コードとして表示する。
 
 ```
-FORGE1-<checksum>-<base64url of gzip-compressed JSON>
+FORGE1-<チェックサム>-<gzip 圧縮した JSON の base64url>
 ```
 
-The checksum is the first 8 hex digits of the payload's SHA-256, and
-tampered codes are rejected on import. Long codes are attached as a `.txt`
-file.
+チェックサムはペイロードの SHA-256 先頭8桁で、改ざんされたコードは
+読み込み時に拒否される。コードが長い場合は `.txt` ファイルで添付する。
 
-`/forge import` imports a share code. A new name can optionally be given.
-Destination channel IDs contained in automation Blueprints are not used
-as-is; on import, a channel in the importing guild is selected instead
-(re-mapping is mandatory). Slash Blueprints go through the usual
-preview → save flow.
+`/forge import` で共有コードを読み込む。任意で新しい名前を指定できる。
+自動化の Blueprint に含まれる送信先チャンネル ID はそのまま使わず、
+読み込み時に読み込み先ギルドのチャンネルを選択し直す（付け替えは必須）。
+Slash の Blueprint はそのままプレビュー → 保存の流れになる。
 
-### Memory and affinity
+### 記憶と親密度
 
-Admins register candidates with `/forge memory propose`, and only memories
-approved with `/forge memory approve` are stored and referenceable from
-templates via `{memory:key}`. Reject with `/forge memory reject`, delete
-with `/forge memory delete`.
+管理者が `/forge memory propose` で候補を登録し、`/forge memory approve`
+で承認した記憶だけが保存され、テンプレートの `{memory:キー}` で参照できる。
+却下は `/forge memory reject`、削除は `/forge memory delete`。
 
-Messages that fired a reaction automation are also automatically proposed
-as quote candidates with their body as-is (key `reaction-<message ID>`).
-There is at most one candidate per message, and approved/rejected memories
-are never overwritten by auto-proposals. Bot messages, empty bodies, and
-bodies over the limit (500 characters) are not proposed. Use
-`/forge memory auto-disable` to turn this off per guild.
+リアクション自動化が発火したメッセージは、本文がそのまま名言候補として
+自動提案もされる（キー `reaction-<メッセージID>`）。候補はメッセージごとに
+1件だけで、承認・却下済みの記憶が自動提案で上書きされることはない。
+Bot のメッセージ、本文が空のメッセージ、上限（500 文字）を超える本文は
+候補化されない。ギルド単位で止める場合は `/forge memory auto-disable`。
 
-Affinity is a pure function computing a stage (1-5) from the total Blueprint
-run count and days of operation, shown by `/forge status`. Stages never lock
-basic features; they are used for expression only.
+親密度は Blueprint の実行総数と稼働日数から段階（1〜5）を算出する
+純粋関数で決まり、`/forge status` に表示する。段階で基本機能を
+ロックすることはなく、表現のみに使う。
 
-### Plugins
+### プラグイン
 
-A plugin provides new Condition / Action block types. Each directory under
-`plugins/` is one plugin; `manifest.json` (name, provided block types,
-permission declarations) is required and `index.mjs` provides the handlers.
-Plugin exceptions are isolated per block and do not bring down the bot.
-Per-guild enablement is managed with `/forge plugin enable / disable`. A
-sample `dice` plugin (condition `diceAtLeast` / action `rollDice`) is
-bundled. In a Blueprint it is used as
-`{ "type": "plugin", "plugin": "dice", "block": "rollDice", "params": {} }`.
+プラグインは新しい Condition / Action ブロックタイプの提供者である。
+`plugins/` 配下の各ディレクトリが1プラグインで、`manifest.json`
+（名前・提供ブロック種別・権限宣言）が必須、`index.mjs` がハンドラを
+提供する。プラグインの例外はブロック単位で隔離し、本体は落とさない。
+ギルドごとの有効化は `/forge plugin enable / disable` で管理する。
+サンプルとして `dice` プラグイン（条件 `diceAtLeast` / アクション
+`rollDice`）を同梱している。Blueprint では
+`{ "type": "plugin", "plugin": "dice", "block": "rollDice", "params": {} }`
+の形で使う。
 
-### Template gallery
+### テンプレートギャラリー
 
-The official template set is bundled in `templates/gallery.json`. List it
-with `/forge template list` and import a template as a Blueprint with
-`/forge template use <id>`.
+公式テンプレート集は `templates/gallery.json` に同梱している。
+`/forge template list` で一覧し、`/forge template use <id>` で
+Blueprint として取り込む。
 
-## 📝 Commands
+## 📝 コマンド
 
-All admin commands re-check the `ManageGuild` permission in the handler and
-cannot be run in DMs.
+管理コマンドはすべてハンドラ側で `ManageGuild` 権限を再チェックし、
+DM では実行できない。
 
-| Command                                        | Description                                                                                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/forge status`                                | Shows Blueprint / Variable / Counter counts and total runs, approved memory count, affinity stage and days of operation, and enabled plugin count |
-| `/forge create`                                | Create a Blueprint via modal (see ✨ Features)                                                                                                    |
-| `/forge list`                                  | List the guild's Blueprints (name, trigger, action count). Automations are included with their trigger type                                       |
-| `/forge auto create`                           | Create an automation (see ✨ Features)                                                                                                            |
-| `/forge share <name>`                          | Show a Blueprint's share code (see ✨ Features). Name autocomplete is available                                                                   |
-| `/forge import`                                | Import a Blueprint from a share code (see ✨ Features)                                                                                            |
-| `/forge edit <name>`                           | Edit a Blueprint that fits the creation form, in a pre-filled modal. Automations keep their destination channel. Name autocomplete is available   |
-| `/forge delete <name>`                         | Delete a Blueprint after a confirmation button. Automations can be deleted too. Name autocomplete is available                                    |
-| `/forge memory propose <key> <kind> <content>` | Register a memory candidate (kind: quote / anniversary / memo). Candidates cannot be referenced from templates until approved                     |
-| `/forge memory list [status]`                  | List memories with their approval status                                                                                                          |
-| `/forge memory approve <key>`                  | Approve a candidate. Approved memories can be referenced via `{memory:key}`                                                                       |
-| `/forge memory reject <key>`                   | Reject a candidate                                                                                                                                |
-| `/forge memory delete <key>`                   | Delete a memory                                                                                                                                   |
-| `/forge memory auto-enable` / `auto-disable`   | Enable/disable automatic memory proposals when a reaction threshold is reached (enabled by default)                                               |
-| `/forge plugin list`                           | Show loaded plugins and their per-guild enabled/disabled state                                                                                    |
-| `/forge plugin enable <name>` / `disable`      | Enable/disable a plugin in that guild                                                                                                             |
-| `/forge template list`                         | Show the bundled official template set                                                                                                            |
-| `/forge template use <id> [name]`              | Import a template as a Blueprint. Automation templates re-select the destination channel                                                          |
-| `/forge data export`                           | Export the guild's data (Blueprints, variables, counters, memories, growth, plugin enablement) as a JSON file                                     |
-| `/forge data delete`                           | Delete all of the guild's data after a confirmation button                                                                                        |
-| `/c <name>`                                    | Look up and run the guild's Blueprint by name                                                                                                     |
+| コマンド                                       | 内容                                                                                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `/forge status`                                | Blueprint / Variable / Counter の件数と実行総数、承認済み記憶の件数、親密度の段階と稼働日数、有効プラグイン数を表示する                 |
+| `/forge create`                                | モーダルで Blueprint を作成する（上記 ✨ 機能）                                                                                         |
+| `/forge list`                                  | そのギルドの Blueprint の一覧（名前・Trigger・アクション数）を表示する。自動化も Trigger 種別つきで含まれる                             |
+| `/forge auto create`                           | 自動化を作成する（上記 ✨ 機能）                                                                                                        |
+| `/forge share <name>`                          | Blueprint の共有コードを表示する（上記 ✨ 機能）。名前の補完候補が出る                                                                  |
+| `/forge import`                                | 共有コードから Blueprint を読み込む（上記 ✨ 機能）                                                                                     |
+| `/forge edit <name>`                           | 作成フォームで扱える形の Blueprint を、入力済みのモーダルで編集する。自動化は送信先チャンネルを据え置いて編集する。名前の補完候補が出る |
+| `/forge delete <name>`                         | 確認ボタンの後に Blueprint を削除する。自動化も削除できる。名前の補完候補が出る                                                         |
+| `/forge memory propose <key> <kind> <content>` | 記憶の候補を登録する（種別は名言 / 記念日 / メモ）。候補は承認されるまでテンプレートから参照できない                                    |
+| `/forge memory list [status]`                  | 記憶の一覧を承認状態つきで表示する                                                                                                      |
+| `/forge memory approve <key>`                  | 候補を承認する。承認済みの記憶はテンプレートの `{memory:キー}` で参照できる                                                             |
+| `/forge memory reject <key>`                   | 候補を却下する                                                                                                                          |
+| `/forge memory delete <key>`                   | 記憶を削除する                                                                                                                          |
+| `/forge memory auto-enable` / `auto-disable`   | リアクション閾値到達時の記憶の自動提案を有効化 / 無効化する（既定は有効）                                                               |
+| `/forge plugin list`                           | 読み込まれたプラグインとギルドごとの有効・無効を表示する                                                                                |
+| `/forge plugin enable <name>` / `disable`      | そのギルドでプラグインを有効化 / 無効化する                                                                                             |
+| `/forge template list`                         | 同梱の公式テンプレート集を表示する                                                                                                      |
+| `/forge template use <id> [name]`              | テンプレートを Blueprint として取り込む。自動化テンプレートは送信先チャンネルを選択し直す                                               |
+| `/forge data export`                           | そのギルドのデータ（Blueprint・変数・カウンター・記憶・成長・プラグイン有効化状態）を JSON ファイルで書き出す                           |
+| `/forge data delete`                           | 確認ボタンの後に、そのギルドのデータを全件削除する                                                                                      |
+| `/c <name>`                                    | そのギルドの Blueprint を名前で引いて実行する                                                                                           |
 
-## 🚀 Setup
+## 🚀 セットアップ
 
-Requirements: Node.js 22 or later.
+必要環境: Node.js 22 以上。
 
 ```sh
 npm ci
-cp .env.example .env   # fill in DISCORD_TOKEN and DISCORD_CLIENT_ID
-set -a; source .env; set +a   # .env is not loaded automatically, so export it
-npm run register       # register /forge and /c to the development guild (DISCORD_GUILD_ID required)
+cp .env.example .env   # DISCORD_TOKEN と DISCORD_CLIENT_ID を入力する
+set -a; source .env; set +a   # .env は自動では読み込まれないため export する
+npm run register       # 開発用ギルドへ /forge と /c を登録する（DISCORD_GUILD_ID が必要）
 npm run build
 npm start
 ```
 
-`.env` is not loaded automatically by the bot (no dotenv dependency).
-Export it as above, or use the pm2 template (`ecosystem.config.cjs`, which
-reads `.env` and passes it through). On Node.js versions below 24,
-`node:sqlite` may require `--experimental-sqlite`; the pm2 template adds it
-automatically. Required intents are `Guilds` / `GuildMessages` /
-`GuildMessageReactions`; no privileged intents are used.
+`.env` は Bot 本体では自動読み込みしません（dotenv 非依存）。上記のように
+export するか、pm2 テンプレート（`ecosystem.config.cjs`、`.env` を読んで
+渡す）を使ってください。Node.js 24 未満では `node:sqlite` に
+`--experimental-sqlite` が必要な場合があり、pm2 テンプレートは自動で
+付けます。必要な Intent は `Guilds` / `GuildMessages` /
+`GuildMessageReactions` で、特権 Intent は使いません。
 
-### 🔨 One-command build
+### 🔨 ビルド（ワンコマンド）
 
-A script runs dependency installation → type check → build → tests in one
-command. On failure it stops at that step and shows where it failed.
+依存関係のインストール → 型チェック → ビルド → テストまでを1コマンドで
+実行するスクリプトを用意している。失敗した場合は、そのステップで
+止まってどこで落ちたかを表示する。
 
 ```bat
 build.bat
@@ -188,101 +181,97 @@ build.bat
 ./build.sh
 ```
 
-### Environment variables
+### 環境変数
 
-| Variable            | Required | Description                                        |
-| ------------------- | -------- | -------------------------------------------------- |
-| `DISCORD_TOKEN`     | ✅       | Bot token                                          |
-| `DISCORD_CLIENT_ID` | ✅       | Application client ID                              |
-| `DISCORD_GUILD_ID`  | –        | Development guild ID for command registration      |
-| `FORGE_DISABLED`    | –        | `1` / `true` / `yes` stops execution in all guilds |
-| `FORGE_DB_PATH`     | –        | SQLite path (default: `data/forge.sqlite`)         |
+| 変数                | 必須 | 内容                                            |
+| ------------------- | ---- | ----------------------------------------------- |
+| `DISCORD_TOKEN`     | ✅   | Bot のトークン                                  |
+| `DISCORD_CLIENT_ID` | ✅   | アプリケーションの Client ID                    |
+| `DISCORD_GUILD_ID`  | –    | コマンド登録先の開発用ギルド ID                 |
+| `FORGE_DISABLED`    | –    | `1` / `true` / `yes` で全ギルドの実行を停止する |
+| `FORGE_DB_PATH`     | –    | SQLite のパス（既定: `data/forge.sqlite`）      |
 
-## 🔄 Operations
+## 🔄 運用
 
-- Data is stored in SQLite (Node's built-in `node:sqlite`); every table has
-  a `guild_id`. Guild data isolation is guaranteed by tests
-- The store layer provides `exportGuildData` / `deleteGuildData`, so admins
-  of an installed guild can export and fully delete their server's data
-- Before execution, the global kill switch (`FORGE_DISABLED`) and the
-  per-guild disabled flag are always checked. Per-Blueprint cooldowns can
-  also be applied
-- A watchdog detects stalls where READY does not arrive within a set time
-  and terminates the process (combine with pm2 restarts)
+- データは SQLite（Node 標準の `node:sqlite`）に保存し、全テーブルが
+  `guild_id` を持つ。ギルド間のデータ分離をテストで保証している
+- ストア層に `exportGuildData` / `deleteGuildData` を用意し、導入ギルドの
+  管理者が自分のサーバーのデータを書き出し・全削除できる
+- 実行前には全局停止スイッチ（`FORGE_DISABLED`）とギルド単位の無効化
+  フラグを必ず確認する。Blueprint ごとにクールダウンも適用できる
+- READY が一定時間来ない停滞を検知してプロセスを終了する
+  ウォッチドッグを備える（pm2 の再起動と組み合わせる）
 
-## 🧪 Tests
+## 🧪 テスト
 
 ```sh
-npm test          # unit tests with node:test (via tsx)
-npm run typecheck # type check
-npm run format    # format with Prettier
+npm test          # node:test による単体テスト（tsx 経由）
+npm run typecheck # 型チェック
+npm run format    # Prettier で整形
 ```
 
-## 📁 File layout
+## 📁 ファイル構成
 
-- `src/index.ts` — entry point (login and handler registration)
-- `src/register.ts` — slash command registration
-- `src/client.ts` — client creation and event handler registration; also
-  re-exports the public API (`buildCommands` / `createClient` /
-  `attachHandlers` / `startScheduler` / `ClientDeps`)
-- `src/clientShared.ts` — shared client foundation (dependency types,
-  customId constants, permission re-checks)
-- `src/commandDefinitions.ts` — builds the `/forge` and `/c` command
-  definitions
-- `src/clientForms.ts` — UI construction for modals, buttons, select menus,
-  etc.
-- `src/forgeCommands.ts` — `/forge` subcommand handling and pre-save
-  previews
-- `src/clientInteractions.ts` — routing for modal submits, select menus,
-  confirmation buttons, autocomplete, and slash commands
-- `src/clientExecution.ts` — execution via `/c`, sending to channels,
-  reaction trigger handling, scheduler
+- `src/index.ts` — エントリポイント（ログインとハンドラ登録）
+- `src/register.ts` — スラッシュコマンドの登録
+- `src/client.ts` — クライアント生成とイベントハンドラ登録。
+  公開 API（`buildCommands` / `createClient` / `attachHandlers` /
+  `startScheduler` / `ClientDeps`）の再エクスポートも担う
+- `src/clientShared.ts` — クライアント共通基盤（依存関係の型・
+  customId 等の定数・権限の再チェック）
+- `src/commandDefinitions.ts` — `/forge` と `/c` のコマンド定義の構築
+- `src/clientForms.ts` — モーダル・ボタン・選択メニュー等の UI 構築
+- `src/forgeCommands.ts` — `/forge` の各サブコマンドの処理と
+  保存前プレビューの提示
+- `src/clientInteractions.ts` — モーダル送信・選択メニュー・確認ボタン・
+  補完・スラッシュコマンドの振り分け
+- `src/clientExecution.ts` — `/c` による実行、チャンネルへの送信、
+  リアクション Trigger の処理、スケジューラ
 - `src/blueprint.ts` / `src/blueprintForm.ts` / `src/blueprintService.ts` —
-  Blueprint types, form conversion, creation checks and saving
-- `src/automationForm.ts` — automation form conversion
-- `src/engine.ts` — Blueprint execution engine
-- `src/store.ts` — SQLite store
-- `src/draft.ts` — pre-save draft (confirmation session) management
-- `src/shareCode.ts` — share code encoding/decoding
-- `src/gallery.ts` — template gallery loading
-- `src/memory.ts` / `src/autoMemory.ts` — memory validation and
-  auto-proposals
-- `src/growth.ts` — affinity stage calculation
+  Blueprint の型・フォーム変換・作成可否チェックと保存
+- `src/automationForm.ts` — 自動化フォームの変換
+- `src/engine.ts` — Blueprint の実行エンジン
+- `src/store.ts` — SQLite ストア
+- `src/draft.ts` — 保存前下書き（確認セッション）の管理
+- `src/shareCode.ts` — 共有コードの符号化・復号
+- `src/gallery.ts` — テンプレートギャラリーの読み込み
+- `src/memory.ts` / `src/autoMemory.ts` — 記憶の検証と自動提案
+- `src/growth.ts` — 親密度の段階算出
 - `src/schedule.ts` / `src/reactionTrigger.ts` / `src/cooldown.ts` —
-  trigger decisions and cooldowns
-- `src/plugins.ts` — plugin registry
-- `src/render.ts` — template rendering
-- `src/permissions.ts` — permission checks
-- `src/execLog.ts` — command execution log
-- `src/config.ts` — environment variable loading
-- `src/watchdog.ts` — READY watchdog
-- `test/` — unit tests
+  Trigger 判定とクールダウン
+- `src/plugins.ts` — プラグインレジストリ
+- `src/render.ts` — テンプレートの描画
+- `src/permissions.ts` — 権限チェック
+- `src/execLog.ts` — コマンド実行ログ
+- `src/config.ts` — 環境変数の読み込み
+- `src/watchdog.ts` — READY ウォッチドッグ
+- `test/` — 単体テスト
 
-## 📋 Specification notes
+## 📋 仕様メモ
 
-### Voice rules (summary)
+### 声のルール（要約）
 
-- No first person. No expressing emotions. No greetings
-- Short sentences, one fact per message. No emoji
-- Embed color is fixed to graphite `#3A3F4A`
-- Success states what was made; failure states what is missing, by concrete
-  name (e.g. `作成しました: /{name}`,
-  `実行できませんでした。権限が不足しています: {permission}`)
+- 一人称を使わない。感情を表さない。挨拶をしない
+- 文は短く、1メッセージ1事実。絵文字は使わない
+- Embed の色はグラファイト `#3A3F4A` で固定する
+- 成功は作ったものを、失敗は不足しているものを具体名で伝える
+  （例: `作成しました: /{name}`、
+  `実行できませんでした。権限が不足しています: {permission}`）
 
-## 📚 Related documents
+## 📚 関連ドキュメント
 
-- Design notes: [DESIGN.md](DESIGN.md)
-- Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Terms of service: [docs/legal/terms.md](docs/legal/terms.md) (Japanese)
-- Privacy policy: [docs/legal/privacy.md](docs/legal/privacy.md) (Japanese)
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Security: [SECURITY.md](SECURITY.md)
+- 設計判断: [DESIGN.md](DESIGN.md)
+- 変更履歴: [CHANGELOG.md](CHANGELOG.md)
+- 利用規約: [docs/legal/terms.md](docs/legal/terms.md)
+- プライバシーポリシー: [docs/legal/privacy.md](docs/legal/privacy.md)
+- 貢献: [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)
+- セキュリティ: [SECURITY.ja.md](SECURITY.ja.md)
 
-## ⚖️ License
+## ⚖️ ライセンス
 
-MIT ([LICENSE](LICENSE)).
+MIT（[LICENSE](LICENSE)）。
 
-## ⚠️ Notes
+## ⚠️ 注意
 
-- A member-join trigger is not implemented (it would require a privileged
-  intent; see [DESIGN.md](DESIGN.md) for the reasoning)
+- 参加 Trigger は実装していない（Privileged Intent が必要なため。
+  判断の詳細は [DESIGN.md](DESIGN.md)）
