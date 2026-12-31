@@ -1,23 +1,23 @@
-# Security Policy
+# セキュリティポリシー
 
-[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+[English](SECURITY.en.md) | [日本語](SECURITY.md)
 
-## Supported versions
+## サポート対象バージョン
 
-Only the latest release is supported with security updates.
+セキュリティ更新の対象は最新リリースのみです。
 
-## Reporting a vulnerability
+## 脆弱性の報告
 
-Please do **not** open a public issue for a security vulnerability.
+セキュリティ脆弱性については、**公開 Issue を立てないでください。**
 
-Use GitHub's private vulnerability reporting (the "Report a vulnerability"
-button under the repository's Security tab) so the maintainer can review
-the report before it becomes public.
+GitHub の非公開脆弱性報告（リポジトリの Security タブにある
+"Report a vulnerability" ボタン）を使い、公開される前にメンテナーが
+確認できるようにしてください。
 
-Please include:
+次を含めてください:
 
-- A description of the vulnerability and its impact
-- Steps to reproduce, if available
-- The affected version
+- 脆弱性の説明とその影響
+- 再現手順（あれば）
+- 影響を受けるバージョン
 
-The maintainer will respond as soon as reasonably possible.
+メンテナーは可能な限り早く対応します。

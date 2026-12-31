@@ -264,8 +264,8 @@ npm run format    # Prettier で整形
 - 変更履歴: [CHANGELOG.md](CHANGELOG.md)
 - 利用規約: [docs/legal/terms.md](docs/legal/terms.md)
 - プライバシーポリシー: [docs/legal/privacy.md](docs/legal/privacy.md)
-- 貢献: [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)
-- セキュリティ: [SECURITY.ja.md](SECURITY.ja.md)
+- 貢献: [CONTRIBUTING.md](CONTRIBUTING.md)
+- セキュリティ: [SECURITY.md](SECURITY.md)
 
 ## ⚖️ ライセンス
 
